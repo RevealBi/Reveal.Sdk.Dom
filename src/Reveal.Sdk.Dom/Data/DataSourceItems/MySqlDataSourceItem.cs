@@ -5,7 +5,7 @@ namespace Reveal.Sdk.Dom.Data
 {
     public class MySqlDataSourceItem : ProcedureDataSourceItem, IProcessDataOnServer
     {
-        public MySqlDataSourceItem(string title, string table, MicrosoftSqlServerDataSource dataSource) :
+        public MySqlDataSourceItem(string title, string table, MySqlDataSource dataSource) :
             this(title, dataSource)
         {
             Table = table;
