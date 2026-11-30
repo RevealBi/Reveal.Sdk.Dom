@@ -1,4 +1,5 @@
-﻿using Reveal.Sdk.Dom.Core.Utilities;
+﻿using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Core.Utilities;
 using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
@@ -101,6 +102,38 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
             Assert.Equal(2, document.DataSources.Count);
             Assert.Single(jsonDataSources);
             Assert.Single(restDataSources);
+        }
+
+        [Fact]
+        public void Validate_AddsDataSource_ForXmlaVisualization()
+        {
+            var dataSource = new MicrosoftAnalysisServicesDataSource { Id = "ssas" };
+            var dataSourceItem = new MicrosoftAnalysisServicesDataSourceItem("Sales", dataSource) { Catalog = "AdventureWorks", Cube = "Sales" };
+
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new PivotVisualization("Pivot", dataSourceItem));
+
+            var json = JObject.Parse(document.ToJsonString());
+
+            Assert.Equal("ssas", json["Widgets"][0]["DataSpec"]["DataSourceItem"]["DataSourceId"]?.ToString());
+            var dataSourceJson = Assert.Single(json["DataSources"]);
+            Assert.Equal("ssas", dataSourceJson["Id"]?.ToString());
+            Assert.Equal(DataSourceProvider.MicrosoftAnalysisServices, dataSourceJson["Provider"]?.ToString());
+        }
+
+        [Fact]
+        public void Validate_PreventsDuplicateDataSources_FromXmlaVisualizations()
+        {
+            var dataSource = new MicrosoftAzureAnalysisServicesDataSource { Id = "azure-ssas" };
+            var dataSourceItem = new MicrosoftAzureAnalysisServicesDataSourceItem("Sales", dataSource);
+
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new PivotVisualization("First", dataSourceItem));
+            document.Visualizations.Add(new PivotVisualization("Second", dataSourceItem));
+
+            RdashDocumentValidator.Validate(document);
+
+            Assert.Equal("azure-ssas", Assert.Single(document.DataSources).Id);
         }
 
         [Fact]
