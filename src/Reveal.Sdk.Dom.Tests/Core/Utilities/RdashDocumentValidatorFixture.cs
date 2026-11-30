@@ -309,7 +309,7 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
         }
 
         [Fact]
-        public void Validate_ThrowsException_WhenResourceDataSourceItemIsNull()
+        public void Validate_ThrowsException_WhenResourceVisualizationHasNoDataSourceItem()
         {
             // Arrange
             var viz = new ImageVisualization("TEST", null)
