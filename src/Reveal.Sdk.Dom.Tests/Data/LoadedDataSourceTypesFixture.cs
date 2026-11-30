@@ -1,0 +1,215 @@
+﻿using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Data;
+using Reveal.Sdk.Dom.Visualizations;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Xunit;
+
+namespace Reveal.Sdk.Dom.Tests.Data
+{
+    public class LoadedDataSourceTypesFixture
+    {
+        static RdashDocument CreateSqlDocument()
+        {
+            var dataSource = new MicrosoftSqlServerDataSource { Title = "SQL", Host = "db", Database = "Sales" };
+            var item = new MicrosoftSqlServerDataSourceItem("Orders", "orders", dataSource)
+            {
+                Fields = new List<IField> { new TextField("region"), new DateField("order_date"), new NumberField("total") },
+            };
+            var document = new RdashDocument("Orders");
+            document.Visualizations.Add(new ColumnChartVisualization("c", item).SetLabel("region").SetValue("total"));
+            return document;
+        }
+
+        static DataSourceItem ItemOf(RdashDocument document, int index) => document.Visualizations[index].DataDefinition.DataSourceItem;
+
+        static string[] FieldNames(DataSourceItem item) => item.Fields.Select(f => f.FieldName).ToArray();
+
+        [Fact]
+        public void LoadFromJson_CreatesConnectorClasses_FromProvider()
+        {
+            var loaded = RdashDocument.LoadFromJson(CreateSqlDocument().ToJsonString());
+
+            var dataSource = Assert.IsType<MicrosoftSqlServerDataSource>(loaded.DataSources[0]);
+            Assert.Equal("db", dataSource.Host);
+            Assert.Equal("Sales", dataSource.Database);
+            var item = Assert.IsType<MicrosoftSqlServerDataSourceItem>(ItemOf(loaded, 0));
+            Assert.Equal("orders", item.Table);
+        }
+
+        [Fact]
+        public void LoadFromJson_GivesItemTheFieldsItsVisualizationDeclares_SoItBuildsNewVisualizations()
+        {
+            var loaded = RdashDocument.LoadFromJson(CreateSqlDocument().ToJsonString());
+            var item = ItemOf(loaded, 0);
+
+            Assert.Equal(new[] { "region", "order_date", "total" }, FieldNames(item));
+            Assert.IsType<NumberField>(item.Fields[2]);
+            loaded.Visualizations.Add(new ColumnChartVisualization("c2", item).SetLabel("region").SetValue("total"));
+            var saved = JObject.Parse(loaded.ToJsonString());
+            Assert.Equal(new[] { "region", "order_date", "total" }, saved["Widgets"][1]["DataSpec"]["Fields"].Select(f => (string)f["FieldName"]));
+        }
+
+        [Fact]
+        public void LoadFromJson_GivesItemTheUnionOfFieldsOfEveryVisualizationUsingIt_FirstDeclarationWinning()
+        {
+            var loaded = RdashDocument.LoadFromJson(CreateDashboard(
+                CreateWidget("a", "orders", "sql", Field("Region", "String"), Field("Total", "Number")),
+                CreateWidget("b", "orders", "sql", Field("Total", "String"), Field("Date", "Date")),
+                CreateWidget("c", "customers", "sql", Field("Name", "String"))).ToString());
+
+            foreach (var index in new[] { 0, 1 })
+            {
+                var item = ItemOf(loaded, index);
+                Assert.Equal(new[] { "Region", "Total", "Date" }, FieldNames(item));
+                Assert.IsType<NumberField>(item.Fields[1]);
+            }
+            Assert.Equal(new[] { "Name" }, FieldNames(ItemOf(loaded, 2)));
+            Assert.NotSame(ItemOf(loaded, 0).Fields[0], ItemOf(loaded, 1).Fields[0]);
+            Assert.NotSame(((TabularDataDefinition)loaded.Visualizations[0].DataDefinition).Fields[0], ItemOf(loaded, 0).Fields[0]);
+        }
+
+        [Fact]
+        public void LoadFromJson_KeepsBaseClasses_ForProviderWithoutConnectorClass()
+        {
+            var json = CreateDashboard(CreateWidget("a", "orders", "sql", Field("Region", "String")));
+            json["DataSources"][0]["Provider"] = "SOME_FUTURE_PROVIDER";
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Equal(typeof(DataSource), loaded.DataSources[0].GetType());
+            Assert.Equal(typeof(DataSourceItem), ItemOf(loaded, 0).GetType());
+            Assert.Equal(new[] { "Region" }, FieldNames(ItemOf(loaded, 0)));
+        }
+
+        [Fact]
+        public void LoadFromJson_CreatesHttpAnalysisServicesDataSource_FromItsMode()
+        {
+            var document = new RdashDocument("Cube");
+            document.DataSources.Add(new HttpAnalysisServicesDataSource { Url = "https://ssas.example.com" });
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            var dataSource = Assert.IsType<HttpAnalysisServicesDataSource>(loaded.DataSources[0]);
+            Assert.Equal("https://ssas.example.com", dataSource.Url);
+        }
+
+        [Fact]
+        public void LoadFromJson_CreatesItemClass_ForXmlaVisualization()
+        {
+            var dataSource = new MicrosoftAnalysisServicesDataSource { Title = "SSAS", Host = "ssas" };
+            var item = new MicrosoftAnalysisServicesDataSourceItem("Sales", dataSource) { Catalog = "Adventure Works", Cube = "Sales" };
+            var document = new RdashDocument("Cube");
+            document.DataSources.Add(dataSource);
+            document.Visualizations.Add(new PivotVisualization("p", item));
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            Assert.IsType<MicrosoftAnalysisServicesDataSource>(loaded.DataSources[0]);
+            var loadedItem = Assert.IsType<MicrosoftAnalysisServicesDataSourceItem>(ItemOf(loaded, 0));
+            Assert.Equal("Sales", loadedItem.Cube);
+        }
+
+        [Theory]
+        [InlineData("TestRest.rdash", typeof(RestDataSourceItem))]
+        [InlineData("TestWebResource.rdash", typeof(WebServiceDataSourceItem))]
+        [InlineData("TestGoogleSheet.rdash", typeof(GoogleSheetsDataSourceItem))]
+        [InlineData("TestMySQL.rdash", typeof(MySqlDataSourceItem))]
+        public void Load_CreatesItemClasses_ForDashboardsSavedByReveal(string file, Type itemType)
+        {
+            var loaded = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", file));
+
+            foreach (var visualization in loaded.Visualizations.Where(v => v.DataDefinition is TabularDataDefinition))
+            {
+                var item = visualization.DataDefinition.DataSourceItem;
+                Assert.Equal(itemType, item.GetType());
+                Assert.NotEmpty(item.Fields);
+                Assert.Equal(typeof(DataSourceItem), item.ResourceItem?.GetType() ?? typeof(DataSourceItem));
+            }
+        }
+
+        [Fact]
+        public void Load_CreatesRestItem_WithItsUrl()
+        {
+            var loaded = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", "TestRest.rdash"));
+
+            var item = Assert.IsType<RestDataSourceItem>(ItemOf(loaded, 0));
+            Assert.Equal("https://excel2json.io/api/share/6e0f06b3-72d3-4fec-7984-08da43f56bb9", item.Url);
+            Assert.Contains(loaded.DataSources, d => d is RestDataSource);
+        }
+
+        [Theory]
+        [InlineData("TestRest.rdash")]
+        [InlineData("TestWebResource.rdash")]
+        public void GetDataSourceItem_ReturnsLoadedWebServiceItem_WithTheVisualizationFields(string file)
+        {
+            var loaded = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", file));
+            var json = loaded.ToJsonString();
+            var visualization = loaded.Visualizations[0];
+
+            var item = Assert.IsAssignableFrom<WebServiceDataSourceItem>(visualization.GetDataSourceItem());
+            Assert.Equal(((TabularDataDefinition)visualization.DataDefinition).Fields.Select(f => f.FieldName), FieldNames(item));
+            Assert.Equal(json, loaded.ToJsonString());
+        }
+
+        [Fact]
+        public void LoadedRestItem_EditsTheItem_WithoutItsDataSourceObject()
+        {
+            var loaded = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", "TestRest.rdash"));
+            var item = Assert.IsType<RestDataSourceItem>(ItemOf(loaded, 0));
+
+            item.Url = "https://example.com/sales.json";
+            item.IsAnonymous = true;
+            item.AddHeader(HeaderType.Authorization, "token");
+            item.Fields = new List<IField> { new TextField("Region") };
+
+            var saved = JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"];
+            Assert.Equal("https://example.com/sales.json", (string)saved["ResourceItem"]["Properties"]["Url"]);
+            Assert.Equal(new[] { "Region" }, saved["Parameters"]["config"]["columnsConfig"].Select(c => (string)c["key"]));
+        }
+
+        [Theory]
+        [InlineData("Sales.rdash")]
+        [InlineData("TestRest.rdash")]
+        [InlineData("TestWebResource.rdash")]
+        [InlineData("TestGoogleSheet.rdash")]
+        [InlineData("TestMySQL.rdash")]
+        [InlineData("TestOracle.rdash")]
+        [InlineData("TestMongoDb.rdash")]
+        public void ToJsonString_WritesLoadedDashboardAsItWasRead(string file)
+        {
+            var json = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", file)).ToJsonString();
+
+            Assert.Equal(json, RdashDocument.LoadFromJson(json).ToJsonString());
+        }
+
+        [Fact]
+        public void ToJsonString_WritesBuiltDashboardAsItWasRead()
+        {
+            var json = CreateSqlDocument().ToJsonString();
+
+            Assert.Equal(json, RdashDocument.LoadFromJson(json).ToJsonString());
+        }
+
+        static JObject Field(string name, string type) => new JObject { ["FieldName"] = name, ["FieldType"] = type, ["IsCalculated"] = false };
+
+        static JObject CreateWidget(string id, string itemId, string dataSourceId, params JObject[] fields) => JObject.FromObject(new
+        {
+            _type = "WidgetType", Id = id, Title = id, RowSpan = 10, ColumnSpan = 10, IsTitleVisible = true,
+            DataSpec = new
+            {
+                _type = "TabularDataSpecType", IsTransposed = false, Expiration = 1440, Bindings = new { Bindings = new object[0] },
+                DataSourceItem = new { _type = "DataSourceItemType", Id = itemId, Title = itemId, DataSourceId = dataSourceId, HasTabularData = true, HasAsset = false, Properties = new { Table = itemId }, Parameters = new { } },
+                Fields = fields,
+            },
+            VisualizationDataSpec = new { _type = "GridVisualizationDataSpecType", Columns = new[] { new { _type = "TabularColumnSpecType", FieldName = (string)fields[0]["FieldName"] } } },
+            VisualizationSettings = new { _type = "GridVisualizationSettingsType", VisualizationType = "GRID" },
+        });
+
+        static JObject CreateDashboard(params JObject[] widgets) => JObject.FromObject(new
+        {
+            Title = "Loaded", FormatVersion = 8, ThemeName = "rvDashboardMountainTheme", UseAutoLayout = true,
+            DataSources = new[] { new { _type = "DataSourceType", Id = "sql", Provider = "SQLSERVER", Description = "SQL", Subtitle = "", Properties = new { Host = "db", Database = "Sales" } } },
+            Widgets = widgets,
+        });
+    }
+}
