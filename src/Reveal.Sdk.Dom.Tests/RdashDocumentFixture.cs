@@ -340,6 +340,30 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_Save_OverLargerFile_ShouldReplaceFile()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+            var freshFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+
+            try
+            {
+                new RdashDocument("Big") { Description = new string('x', 10000) }.Save(filePath);
+                var small = new RdashDocument("Small");
+
+                small.Save(filePath);
+                small.Save(freshFilePath);
+
+                Assert.Equal(new FileInfo(freshFilePath).Length, new FileInfo(filePath).Length);
+                Assert.Equal("Small", RdashDocument.Load(filePath).Title);
+            }
+            finally
+            {
+                File.Delete(filePath);
+                File.Delete(freshFilePath);
+            }
+        }
+
+        [Fact]
         public void RdashDocument_ToJsonString_ShouldReturnJsonStringRepresentation()
         {
             // Arrange

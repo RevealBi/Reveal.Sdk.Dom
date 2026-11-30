@@ -90,7 +90,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization
         {
             dashboard.SavedWith = GlobalConstants.RdashDocument.SavedWith;
 
-            using (var fileStream = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write))
+            using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
             {
                 using (var zipArchive = new ZipArchive(fileStream, ZipArchiveMode.Create))
                 {
