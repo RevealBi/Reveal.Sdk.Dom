@@ -34,14 +34,11 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
         {
             // Arrange
             var dataSource = new MySqlDataSource();
-            // Reflection keeps this test compiling against the old MicrosoftSqlServerDataSource signature.
-            var constructor = typeof(MySqlDataSourceItem).GetConstructor(new[] { typeof(string), typeof(string), typeof(MySqlDataSource) });
 
             // Act
-            var item = (MySqlDataSourceItem)constructor?.Invoke(new object[] { "Orders", "orders", dataSource });
+            var item = new MySqlDataSourceItem("Orders", "orders", dataSource);
 
             // Assert
-            Assert.NotNull(item);
             Assert.Equal("Orders", item.Title);
             Assert.Equal("orders", item.Table);
             Assert.Equal(dataSource, item.DataSource);
