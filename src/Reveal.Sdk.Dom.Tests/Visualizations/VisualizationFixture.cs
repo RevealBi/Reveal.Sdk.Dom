@@ -87,6 +87,26 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
+        public void Constructor_UseResourceDataDefinition_WhenDataSourceItemIsAsset()
+        {
+            // Arrange
+            var dataSource = new DataSource();
+            var dataSourceItem = new DataSourceItem
+            {
+                DataSource = dataSource,
+                HasTabularData = false,
+                HasAsset = true,
+            };
+
+            // Act
+            var visualization = new Mock<Visualization>("testTitle", dataSourceItem) { CallBase = true }.Object;
+
+            // Assert
+            Assert.IsType<ResourceDataDefinition>(visualization.DataDefinition);
+            Assert.Same(dataSourceItem, visualization.DataDefinition.DataSourceItem);
+        }
+
+        [Fact]
         public void Id_IsUnique_WhenConstructed()
         {
             // Arrange

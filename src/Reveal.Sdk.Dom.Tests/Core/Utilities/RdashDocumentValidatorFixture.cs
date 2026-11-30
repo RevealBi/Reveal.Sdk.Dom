@@ -104,6 +104,29 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
         }
 
         [Fact]
+        public void Validate_AddsDataSources_FromResourceVisualization()
+        {
+            var assetDataSource = new DataSource { Provider = DataSourceProvider.Asset };
+            var webDataSource = new DataSource { Provider = DataSourceProvider.WebService };
+            var dataSourceItem = new DataSourceItem("Logo", assetDataSource)
+            {
+                HasTabularData = false,
+                HasAsset = true,
+                ResourceItemDataSource = webDataSource,
+                ResourceItem = new DataSourceItem { DataSourceId = webDataSource.Id },
+            };
+
+            var document = new RdashDocument();
+            document.Visualizations.Add(new ImageVisualization("Logo", dataSourceItem));
+
+            RdashDocumentValidator.Validate(document);
+
+            Assert.Equal(2, document.DataSources.Count);
+            Assert.Contains(assetDataSource, document.DataSources);
+            Assert.Contains(webDataSource, document.DataSources);
+        }
+
+        [Fact]
         public void Validate_Adds_Fields()
         {
             var dataSourceItem = new DataSourceItem("Test", new DataSource()).SetFields(new List<IField> { new TextField() });
