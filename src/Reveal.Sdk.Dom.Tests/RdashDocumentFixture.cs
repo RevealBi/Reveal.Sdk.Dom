@@ -7,6 +7,7 @@ using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests
@@ -288,6 +289,22 @@ namespace Reveal.Sdk.Dom.Tests
             // Assert
             Assert.NotNull(document);
             // Add more assertions based on the expected content of the loaded document
+        }
+
+        [Fact]
+        public void RdashDocument_Load_WithoutDashboardJson_ShouldThrow()
+        {
+            // Arrange
+            var stream = new MemoryStream();
+            using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                zipArchive.CreateEntry("Dashboard.xml");
+            }
+            stream.Position = 0;
+
+            // Act & Assert
+            var exception = Assert.Throws<InvalidDataException>(() => RdashDocument.Load(stream));
+            Assert.Equal("Dashboard.json not found in the zip file", exception.Message);
         }
 
         [Fact]
