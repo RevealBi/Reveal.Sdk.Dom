@@ -306,6 +306,22 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
         }
 
         [Fact]
+        public void Validate_ThrowsException_WhenResourceDataSourceItemIsNull()
+        {
+            // Arrange
+            var viz = new ImageVisualization("TEST", null)
+            {
+                Title = "Test Visualization",
+                DataDefinition = new ResourceDataDefinition()
+            };
+            var document = new RdashDocument("Test");
+            document.Visualizations.Add(viz);
+
+            // Act & Assert
+            Assert.Throws<Exception>(() => RdashDocumentValidator.Validate(document));
+        }
+
+        [Fact]
         public void Validate_ThrowsException_WhenFieldIsNull()
         {
             // Arrange

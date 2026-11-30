@@ -22,18 +22,21 @@ namespace Reveal.Sdk.Dom.Core.Utilities
 
             foreach (var visualization in document.Visualizations)
             {
-                if (visualization.DataDefinition is TabularDataDefinition tdd)
+                var dataDefinition = visualization.DataDefinition;
+                if (dataDefinition is TabularDataDefinition || dataDefinition is ResourceDataDefinition)
                 {
-                    if (tdd.DataSourceItem == null)
+                    if (dataDefinition.DataSourceItem == null)
+                    {
                         throw new Exception($"DataSourceItem for visualization {visualization.Title} is null.");
+                    }
 
-                    FixFields(tdd);
-                    FixJoinedTables(tdd);
-                    FixDataSources(document, tdd.DataSourceItem, dataSources);
-                }
-                else if (visualization.DataDefinition is ResourceDataDefinition rdd && rdd.DataSourceItem != null)
-                {
-                    FixDataSources(document, rdd.DataSourceItem, dataSources);
+                    if (dataDefinition is TabularDataDefinition tdd)
+                    {
+                        FixFields(tdd);
+                        FixJoinedTables(tdd);
+                    }
+
+                    FixDataSources(document, dataDefinition.DataSourceItem, dataSources);
                 }
                 //todo: handle XmlaDataDefinition
             }
