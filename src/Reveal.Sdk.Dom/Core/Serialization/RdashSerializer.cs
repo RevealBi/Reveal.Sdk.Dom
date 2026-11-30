@@ -39,16 +39,16 @@ namespace Reveal.Sdk.Dom.Core.Serialization
             using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Read))
             {
                 var jsonEntry = zipArchive.Entries.FirstOrDefault(e => e.Name == _rdashJsonFileName);
-                if (jsonEntry != null)
+                if (jsonEntry == null)
+                    throw new InvalidDataException($"{_rdashJsonFileName} not found in the zip file");
+
+                using (var jsonStream = jsonEntry.Open())
                 {
-                    using (var jsonStream = jsonEntry.Open())
+                    using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
                     {
-                        using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
-                        {
-                            var memoryStream = new MemoryStream();
-                            jsonStream.CopyTo(memoryStream);
-                            json = Encoding.UTF8.GetString(memoryStream.ToArray());
-                        }
+                        var memoryStream = new MemoryStream();
+                        jsonStream.CopyTo(memoryStream);
+                        json = Encoding.UTF8.GetString(memoryStream.ToArray());
                     }
                 }
             }
