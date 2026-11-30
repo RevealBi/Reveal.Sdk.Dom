@@ -52,6 +52,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization
             { DataSourceProvider.MicrosoftAzureAnalysisServices, typeof(MicrosoftAzureAnalysisServicesDataSourceItem) },
             { DataSourceProvider.MicrosoftAzureSqlServer, typeof(MicrosoftAzureSqlServerDataSourceItem) },
             { DataSourceProvider.MicrosoftAzureSynapseAnalytics, typeof(MicrosoftAzureSynapseAnalyticsDataSourceItem) },
+            { DataSourceProvider.MicrosoftExcel, typeof(ExcelFileDataSourceItem) },
             { DataSourceProvider.MicrosoftSqlServer, typeof(MicrosoftSqlServerDataSourceItem) },
             { DataSourceProvider.MongoDB, typeof(MongoDbDataSourceItem) },
             { DataSourceProvider.MySQL, typeof(MySqlDataSourceItem) },

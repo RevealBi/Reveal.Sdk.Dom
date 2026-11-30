@@ -109,9 +109,28 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.Equal("Sales", loadedItem.Cube);
         }
 
+        [Fact]
+        public void LoadFromJson_CreatesExcelFileItem_FromItsProvider()
+        {
+            var item = new ExcelFileDataSourceItem("Sales", "sales.xlsx", "Orders")
+            {
+                Fields = new List<IField> { new TextField("Region"), new NumberField("Total") },
+            };
+            var document = new RdashDocument("Excel");
+            document.Visualizations.Add(new ColumnChartVisualization("c", item).SetLabel("Region").SetValue("Total"));
+            var json = document.ToJsonString();
+            var loaded = RdashDocument.LoadFromJson(json);
+
+            var loadedItem = Assert.IsType<ExcelFileDataSourceItem>(ItemOf(loaded, 0));
+            Assert.Equal("local:sales.xlsx", loadedItem.Path);
+            Assert.Equal("Orders", loadedItem.Sheet);
+            Assert.Equal(json, loaded.ToJsonString());
+        }
+
         [Theory]
         [InlineData("TestRest.rdash", typeof(RestDataSourceItem))]
         [InlineData("TestWebResource.rdash", typeof(WebServiceDataSourceItem))]
+        [InlineData("Sales.rdash", typeof(WebServiceDataSourceItem))]
         [InlineData("TestGoogleSheet.rdash", typeof(GoogleSheetsDataSourceItem))]
         [InlineData("TestMySQL.rdash", typeof(MySqlDataSourceItem))]
         public void Load_CreatesItemClasses_ForDashboardsSavedByReveal(string file, Type itemType)
