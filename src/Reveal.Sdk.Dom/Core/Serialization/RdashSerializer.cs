@@ -90,6 +90,9 @@ namespace Reveal.Sdk.Dom.Core.Serialization
         {
             dashboard.SavedWith = GlobalConstants.RdashDocument.SavedWith;
 
+            // Serialize (and validate) before opening the file, so a document that fails validation leaves an existing file intact.
+            var json = dashboard.ToJsonString();
+
             using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
             {
                 using (var zipArchive = new ZipArchive(fileStream, ZipArchiveMode.Create))
@@ -97,7 +100,6 @@ namespace Reveal.Sdk.Dom.Core.Serialization
                     var dashboardEntry = zipArchive.CreateEntry(_rdashJsonFileName);
                     using (var streamWriter = new StreamWriter(dashboardEntry.Open()))
                     {
-                        var json = dashboard.ToJsonString();
                         streamWriter.Write(json);
                     }
                 }

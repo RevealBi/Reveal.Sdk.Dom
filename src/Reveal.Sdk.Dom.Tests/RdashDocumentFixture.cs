@@ -364,6 +364,29 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_Save_WhenValidationFails_ShouldKeepExistingFile()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+
+            try
+            {
+                new RdashDocument("Existing").Save(filePath);
+                var original = File.ReadAllBytes(filePath);
+
+                var dataSource = new MicrosoftSqlServerDataSource { Id = "db" };
+                var invalid = new RdashDocument("Invalid");
+                invalid.Visualizations.Add(new GridVisualization("Grid", new MicrosoftSqlServerDataSourceItem("Orders", "orders", dataSource)));
+
+                Assert.ThrowsAny<Exception>(() => invalid.Save(filePath));
+                Assert.Equal(original, File.ReadAllBytes(filePath));
+            }
+            finally
+            {
+                File.Delete(filePath);
+            }
+        }
+
+        [Fact]
         public void RdashDocument_ToJsonString_ShouldReturnJsonStringRepresentation()
         {
             // Arrange
