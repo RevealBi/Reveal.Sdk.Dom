@@ -325,6 +325,17 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Extensions
         }
 
         [Fact]
+        public void ConnectDashboardFilter_WithoutFieldName_BindsTheDateFieldNamedDateWhenTheItemHasSeveral()
+        {
+            var visualization = new GridVisualization(Orders(new DateTimeField("ShipDate"), new DateField("Date")));
+            var dateFilter = new DashboardDateFilter("Order date", DateFilterRule.AllTime);
+
+            visualization.ConnectDashboardFilter(dateFilter);
+
+            Assert.Equal(new[] { "Date" }, BoundFieldNames(visualization));
+        }
+
+        [Fact]
         public void ConnectDashboardFilter_WithFieldName_BindsThatFieldWhenTheItemHasSeveralDateFields()
         {
             var visualization = new GridVisualization(Orders(new DateField("order_date"), new DateTimeField("ship_date")));
