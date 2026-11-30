@@ -71,7 +71,7 @@ namespace Sandbox.DashboardFactories
 
             document.Filters.Add(genderFilter);
             document.Filters.Add(dateFilter);
-            scatterMapVS.ConnectDashboardFilter(genderFilter).ConnectDashboardFilter(dateFilter);
+            scatterMapVS.ConnectDashboardFilter(genderFilter);
 
             // Add quick filter
             scatterMapVS.AddFilters("first_name");
