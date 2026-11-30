@@ -202,15 +202,15 @@ namespace Reveal.Sdk.Dom.Tests
         [InlineData(DateTimeKind.Local)]
         [InlineData(DateTimeKind.Utc)]
         [InlineData(DateTimeKind.Unspecified)]
-        public void CustomRange_WritesTheCalendarDatesWithoutAnOffset(DateTimeKind kind)
+        public void CustomRange_WritesTheCalendarDatesAsUtcMidnight(DateTimeKind kind)
         {
             var rule = DateFilterRule.Custom(new DateTime(2026, 1, 1, 0, 0, 0, kind), new DateTime(2026, 6, 30, 23, 59, 0, kind));
 
             var json = JsonConvert.DeserializeObject<JObject>(RdashSerializer.SerializeObject(new DashboardDateFilter(rule)),
                 new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
 
-            Assert.Equal("2026-01-01T00:00:00", (string)json["CustomDateRange"]["From"]["value"]);
-            Assert.Equal("2026-06-30T00:00:00", (string)json["CustomDateRange"]["To"]["value"]);
+            Assert.Equal("2026-01-01T00:00:00Z", (string)json["CustomDateRange"]["From"]["value"]);
+            Assert.Equal("2026-06-30T00:00:00Z", (string)json["CustomDateRange"]["To"]["value"]);
         }
 
         [Fact]
