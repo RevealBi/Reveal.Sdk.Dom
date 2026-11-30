@@ -17,6 +17,20 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         public bool ShowLegend { get; set; } = true;
 
         /// <summary>
+        /// Gets or sets whether the legend is above or below the chart. When not set, Reveal puts it above.
+        /// </summary>
+        [JsonProperty("LegendLocation")]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public LegendLocation? LegendLocation { get; set; }
+
+        /// <summary>
+        /// Gets or sets how the legend items are aligned. When not set, Reveal aligns them left.
+        /// </summary>
+        [JsonProperty("LegendHorizontalAlignment")]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public LegendAlignment? LegendAlignment { get; set; }
+
+        /// <summary>
         /// Gets or sets the how the slice labels are displayed. Display only the values, only the percentages, or both.
         /// </summary>
         [JsonProperty("LabelDisplayMode")]

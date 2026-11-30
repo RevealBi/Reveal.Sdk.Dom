@@ -70,6 +70,10 @@ namespace Reveal.Sdk.Dom.Visualizations
         [JsonProperty]
         internal Dictionary<string, object> Properties { get; set; } = new Dictionary<string, object>();
 
+        //the conditional formatting of a grid or single-row column, as the Reveal editor writes it - not modeled yet, so kept as written
+        [JsonProperty]
+        internal Dictionary<string, object> ConditionalFormatting { get; set; }
+
         [JsonConverter(typeof(StringEnumConverter))]
         public SortingType Sorting { get; set; } = SortingType.None;
 
