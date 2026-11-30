@@ -5,7 +5,7 @@
         public static T SetColumn<T>(this T visualization, string field)
             where T : IColumns
         {
-            visualization.SetColumn(new TextDataField(field));
+            visualization.SetColumn(DimensionDataFieldFactory.Create(visualization, field));
             return visualization;
         }
 
@@ -28,7 +28,7 @@
             {
                 visualization.Columns.Add(new DimensionColumn()
                 {
-                    DataField = new TextDataField(field),
+                    DataField = DimensionDataFieldFactory.Create(visualization, field),
                 });
             }
             return visualization;
