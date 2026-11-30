@@ -72,6 +72,37 @@ namespace Reveal.Sdk.Dom.Tests.Data
         }
 
         [Fact]
+        public void LoadFromJson_GivesItemOnlyTheFieldIdentity_SoAnotherVisualizationsLabelFilterAndSortingDontReachNewVisualizations()
+        {
+            var labeled = Field("Region", "String");
+            labeled["FieldLabel"] = "Area";
+            labeled["UserCaption"] = "Area";
+            labeled["Sorting"] = "Asc";
+            labeled["Filter"] = new JObject { ["_type"] = "StringFilterType", ["RuleType"] = "Contains", ["Value"] = "North" };
+            var calculated = Field("Margin", "Number");
+            calculated["IsCalculated"] = true;
+            calculated["Expression"] = "[Total] * 0.2";
+            calculated["FieldLabel"] = "Profit";
+            calculated["UserCaption"] = "Profit";
+            var loaded = RdashDocument.LoadFromJson(CreateDashboard(
+                CreateWidget("a", "orders", "sql", labeled, Field("Total", "Number"), calculated),
+                CreateWidget("b", "orders", "sql", Field("Region", "String"), Field("Total", "Number"))).ToString());
+
+            loaded.Visualizations.Add(new ColumnChartVisualization("c", ItemOf(loaded, 1)).SetLabel("Region").SetValue("Margin"));
+            var fields = JObject.Parse(loaded.ToJsonString())["Widgets"][2]["DataSpec"]["Fields"];
+            var region = fields.First(f => (string)f["FieldName"] == "Region");
+            var margin = fields.First(f => (string)f["FieldName"] == "Margin");
+
+            Assert.Equal("Region", (string)region["FieldLabel"]);
+            Assert.Null(region["Filter"]);
+            Assert.Equal("None", (string)region["Sorting"]);
+            Assert.Equal("Number", (string)margin["FieldType"]);
+            Assert.True((bool)margin["IsCalculated"]);
+            Assert.Equal("[Total] * 0.2", (string)margin["Expression"]);
+            Assert.Equal("Margin", (string)margin["FieldLabel"]);
+        }
+
+        [Fact]
         public void LoadFromJson_KeepsBaseClasses_ForProviderWithoutConnectorClass()
         {
             var json = CreateDashboard(CreateWidget("a", "orders", "sql", Field("Region", "String")));

@@ -100,7 +100,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
                 // Assigned to the backing field, because the setter of some items rewrites their parameters from the fields.
                 if (fields.TryGetValue(GetItemKey(item), out var declared))
-                    item.SetFieldsWithoutNotification(declared.Clone());
+                    item.SetFieldsWithoutNotification(declared.Select(GetFieldIdentity).ToList());
             }
         }
 
@@ -148,6 +148,19 @@ namespace Reveal.Sdk.Dom.Core.Serialization
                 }
             }
             return fields;
+        }
+
+        // A new field with only what identifies the field in the data, so a visualization's own state (label, filter,
+        // formatting, sorting) doesn't reach visualizations built from the item.
+        static IField GetFieldIdentity(IField field)
+        {
+            var identity = (IField)Activator.CreateInstance(field.GetType(), field.FieldName);
+            if (field is IFieldDataType source && identity is IFieldDataType target)
+                target.DataType = source.DataType;
+            identity.IsCalculated = field.IsCalculated;
+            identity.Expression = field.Expression;
+            identity.TableAlias = field.TableAlias;
+            return identity;
         }
 
         static string GetItemKey(DataSourceItem item) => $"{item.DataSourceId}\n{item.Id}";
