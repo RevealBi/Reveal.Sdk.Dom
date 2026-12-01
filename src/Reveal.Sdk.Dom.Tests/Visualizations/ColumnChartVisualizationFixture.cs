@@ -169,6 +169,7 @@ public class ColumnChartVisualizationFixture
                 "QuickFilters" : [ ],
                 "AdditionalTables" : [ ],
                 "ServiceAdditionalTables" : [ ],
+                "FieldListSorting" : "Asc",
                 "DataSourceItem" : {
                   "_type" : "DataSourceItemType",
                   "Id" : "0c7f6ae5-776b-42e3-8a10-5afc423da76f",

@@ -17,8 +17,19 @@ namespace Reveal.Sdk.Dom.Visualizations
             };
         }
         
-        [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
         internal List<TBand> Bands { get; set; }
+
+        [JsonProperty("Bands", ObjectCreationHandling = ObjectCreationHandling.Replace)]
+        internal List<TBand> WrittenBands
+        {
+            get => WritesBands ? Bands : null;
+            set => Bands = value;
+        }
+
+        /// <summary>
+        /// Whether the bands are written to the dashboard.
+        /// </summary>
+        internal virtual bool WritesBands => true;
 
         /// <summary>
         /// Gets the formatting band for values that are greater than or equal to the <see cref="UpperBand"/> value.

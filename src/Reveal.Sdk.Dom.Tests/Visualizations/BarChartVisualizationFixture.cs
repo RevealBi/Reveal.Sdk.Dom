@@ -171,6 +171,7 @@ public class BarChartVisualizationFixture
                 "QuickFilters" : [ ],
                 "AdditionalTables" : [ ],
                 "ServiceAdditionalTables" : [ ],
+                "FieldListSorting" : "Asc",
                 "DataSourceItem" : {
                   "_type" : "DataSourceItemType",
                   "Id" : "c3ba024b-0f56-4b12-9918-389534b34fec",

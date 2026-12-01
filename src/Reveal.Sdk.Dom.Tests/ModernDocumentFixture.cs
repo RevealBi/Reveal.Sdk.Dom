@@ -44,6 +44,32 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Theory]
+        [InlineData("2026-01-01T00:00:00.000Z")]
+        [InlineData("2026-01-01T00:00:00.000+03:00")]
+        [InlineData("2026-01-01T00:00:00.1234567-07:00")]
+        public void LoadFromJson_PreservesDateLookingStringsVerbatim(string value)
+        {
+            // A visualization title and a conditional formatting rule the DOM keeps as written, both looking like dates.
+            var document = new RdashDocument();
+            document.Visualizations.Add(new GridVisualization(value, DataSource()).SetColumns("Sales"));
+            var json = JsonConvert.DeserializeObject<JObject>(document.ToJsonString(), new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+            json["Widgets"][0]["DataSpec"]["Fields"].First(f => (string)f["FieldName"] == "Sales")["ConditionalFormatting"] = new JObject
+            {
+                ["RuleInputType"] = "String",
+                ["Definitions"] = new JArray(new JObject { ["_type"] = "ConditionalFormattingStringRuleDefinitionType", ["ComparisonOperator"] = "Equals", ["Value"] = value })
+            };
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            var imported = new RdashDocument();
+            imported.Import(loaded);
+
+            foreach (var saved in new[] { loaded.ToJsonString(), imported.ToJsonString() })
+            {
+                Assert.Contains("\"Title\": \"" + value + "\"", saved);
+                Assert.Contains("\"Value\": \"" + value + "\"", saved);
+            }
+        }
+
+        [Theory]
         [InlineData(6)]
         [InlineData(7)]
         [InlineData(8)]

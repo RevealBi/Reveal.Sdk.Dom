@@ -54,6 +54,8 @@ public class PieChartVisualizationSettingsBaseFixture
             {
               "_type" : "ChartVisualizationSettingsType",
               "ShowLegends" : true,
+              "LegendLocation" : null,
+              "LegendHorizontalAlignment" : null,
               "LabelDisplayMode" : "ValueAndPercentage",
               "BrushOffsetIndex" : 2,
               "OthersSliceThreshold" : 3.0,

@@ -20,6 +20,11 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         /// </summary>
         public Bound Maximum { get; set; }
 
+        // Whether formatting is applied to the value depending on the bands, as the Reveal editor writes it.
+        // Not modeled yet: kept as written. Reveal reads a missing value as true.
+        [JsonProperty("SingleValueFormattingEnabled")]
+        internal bool? SingleValueFormattingEnabled { get; set; }
+
         /// <summary>
         /// Gets or sets the type of value comparison to apply to the <see cref="GaugeVisualizationSettings{TBand}.UpperBand"/>, <see cref="GaugeVisualizationSettings{TBand}.MiddleBand"/>, and <see cref="GaugeVisualizationSettings{TBand}.LowerBand"/>.
         /// </summary>

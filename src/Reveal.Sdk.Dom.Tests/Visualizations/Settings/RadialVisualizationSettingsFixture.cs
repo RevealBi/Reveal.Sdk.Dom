@@ -30,6 +30,8 @@ public class RadialVisualizationSettingsFixture
               "_type" : "ChartVisualizationSettingsType",
               "TrendlineType" : "LinearFit",
               "ShowLegends" : true,
+              "LegendLocation" : null,
+              "LegendHorizontalAlignment" : null,
               "BrushOffsetIndex" : null,
               "ChartType" : "RadialLines",
               "VisualizationType" : "CHART"
