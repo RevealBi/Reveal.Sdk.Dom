@@ -78,7 +78,7 @@ var customDate = new DashboardDateFilter(
     DateFilterRule.Custom(new DateTime(2026, 1, 1), new DateTime(2026, 3, 31)));
 ```
 
-`Last` selects a rolling window; `Previous` selects complete preceding periods. `Next` begins at the start of the next period (tomorrow for days, next month for months). For days, `includeToday: true` starts it today instead: `DateFilterRule.Next(7, PeriodType.Day, includeToday: true)` is today and the following six days. `includeToday` only affects day windows. Starting a `Next` window today needs a Reveal SDK version with include-today support for `Next` day windows; older SDKs ignore it and start the window tomorrow. `This` selects the current period in full, and `ToDate` selects its start through today. Weeks start on Monday. `Last` and `ToDate` also accept `includeToday`; setting it to `false` evaluates the window as of yesterday. `Custom` accepts inclusive endpoints and allows `null` for an open endpoint. Use `DateFilterRule.AllTime` to remove the date restriction.
+`Last` selects a rolling window; `Previous` selects complete preceding periods. `Next` begins at the start of the next period (tomorrow for days, next month for months). For days, `includeToday: true` starts it today instead: `DateFilterRule.Next(7, PeriodType.Day, includeToday: true)` is today and the following six days. `includeToday` only affects day windows. Starting a `Next` window today needs a Reveal SDK version with include-today support for `Next` day windows; older SDKs ignore it and start the window tomorrow. `This` selects the current period in full, and `ToDate` selects its start through today. Weeks start on Monday. `Last` and `ToDate` also accept `includeToday`; setting it to `false` evaluates the window as of yesterday. `Custom` accepts inclusive endpoints and allows `null` for an open endpoint. It keeps only the calendar date of each endpoint, whatever its `DateTime.Kind`, and writes it as UTC midnight of that date (`2026-01-01T00:00:00Z`, as Reveal writes it), so `DateTime.Today` means today's date on any server and in any browser. Use `DateFilterRule.AllTime` to remove the date restriction.
 
 Setting `Rule` also activates rule filtering for `DateTimeFilter` and `XmlaDateFilter` and clears any previous selected values. The existing `FilterType` and `SelectedValues` properties still support other field-filter modes.
 
@@ -86,7 +86,7 @@ Passing an explicit null rule to a constructor or `Rule` is invalid; use `DateFi
 
 #### Date filter IDs, bindings, and links
 
-Date bindings and visualization imports use the selected filter's `Id`. Replace `new DashboardDateFilterBinding("OrderDate")` with `new DashboardDateFilterBinding(salesDate, "OrderDate")`, or use `visualization.ConnectDashboardFilter(salesDate, "OrderDate")`.
+Date bindings and visualization imports use the selected filter's `Id`. Replace `new DashboardDateFilterBinding("OrderDate")` with `new DashboardDateFilterBinding(salesDate, "OrderDate")`, or use `visualization.ConnectDashboardFilter(salesDate, "OrderDate")`. Without a field name, `ConnectDashboardFilter` and `ConnectDashboardFilters` bind each date filter to the item's only `DateField` or `DateTimeField` (or, when it has several, the one named `Date`), and throw when there is no such field; pass the field name to `ConnectDashboardFilter` in that case.
 
 Date links require the source filter and the target filter (or its ID). This supports dashboards with multiple date filters and different IDs in each dashboard:
 

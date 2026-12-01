@@ -6,7 +6,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         public static T SetLabel<T>(this T visualization, string field)
             where T : ILabel
         {
-            return visualization.SetLabel(new TextDataField(field));
+            return visualization.SetLabel(DimensionDataFieldFactory.Create(visualization, field));
         }
 
         public static T SetLabel<T>(this T visualization, DimensionDataField field)

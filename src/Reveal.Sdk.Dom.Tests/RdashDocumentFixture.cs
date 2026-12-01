@@ -7,6 +7,7 @@ using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests
@@ -159,7 +160,7 @@ namespace Reveal.Sdk.Dom.Tests
         [InlineData(false)]
         public void RdashDocument_Import_IncludeDashboardFilters(bool includeDashboardFilters)
         {
-            var dataSourceItem = new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField>() { new TextField("Test") });
+            var dataSourceItem = new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField>() { new TextField("Test"), new DateField("Date") });
 
             var sourceDocument = new RdashDocument();
             var dateFilter = new DashboardDateFilter("My Date Filter", DateFilterRule.Last(1, PeriodType.Year));
@@ -291,6 +292,22 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_Load_WithoutDashboardJson_ShouldThrow()
+        {
+            // Arrange
+            var stream = new MemoryStream();
+            using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                zipArchive.CreateEntry("Dashboard.xml");
+            }
+            stream.Position = 0;
+
+            // Act & Assert
+            var exception = Assert.Throws<InvalidDataException>(() => RdashDocument.Load(stream));
+            Assert.Equal("Dashboard.json not found in the zip file", exception.Message);
+        }
+
+        [Fact]
         public void RdashDocument_LoadFromJson_ShouldLoadDocumentFromJsonString()
         {
             // Arrange
@@ -336,6 +353,53 @@ namespace Reveal.Sdk.Dom.Tests
             {
                 if (File.Exists(filePath))
                     File.Delete(filePath);
+            }
+        }
+
+        [Fact]
+        public void RdashDocument_Save_OverLargerFile_ShouldReplaceFile()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+            var freshFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+
+            try
+            {
+                new RdashDocument("Big") { Description = new string('x', 10000) }.Save(filePath);
+                var small = new RdashDocument("Small");
+
+                small.Save(filePath);
+                small.Save(freshFilePath);
+
+                Assert.Equal(new FileInfo(freshFilePath).Length, new FileInfo(filePath).Length);
+                Assert.Equal("Small", RdashDocument.Load(filePath).Title);
+            }
+            finally
+            {
+                File.Delete(filePath);
+                File.Delete(freshFilePath);
+            }
+        }
+
+        [Fact]
+        public void RdashDocument_Save_WhenValidationFails_ShouldKeepExistingFile()
+        {
+            var filePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.rdash");
+
+            try
+            {
+                new RdashDocument("Existing").Save(filePath);
+                var original = File.ReadAllBytes(filePath);
+
+                var dataSource = new MicrosoftSqlServerDataSource { Id = "db" };
+                var invalid = new RdashDocument("Invalid");
+                invalid.Visualizations.Add(new GridVisualization("Grid", new MicrosoftSqlServerDataSourceItem("Orders", "orders", dataSource)));
+
+                Assert.ThrowsAny<Exception>(() => invalid.Save(filePath));
+                Assert.Equal(original, File.ReadAllBytes(filePath));
+            }
+            finally
+            {
+                File.Delete(filePath);
             }
         }
 

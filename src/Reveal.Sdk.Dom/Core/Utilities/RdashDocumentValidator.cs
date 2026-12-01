@@ -31,7 +31,10 @@ namespace Reveal.Sdk.Dom.Core.Utilities
                     FixJoinedTables(tdd);
                     FixDataSources(document, tdd.DataSourceItem, dataSources);
                 }
-                //todo: handle XmlaDataDefinition
+                else if (visualization.DataDefinition is XmlaDataDefinition xdd && xdd.DataSourceItem != null)
+                {
+                    FixDataSources(document, xdd.DataSourceItem, dataSources);
+                }
             }
 
             UpdateDocumentDataSources(document, dataSources);
