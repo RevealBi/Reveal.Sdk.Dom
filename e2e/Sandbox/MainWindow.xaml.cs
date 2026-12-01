@@ -52,6 +52,7 @@ namespace Sandbox
             new CustomDashboard(),
             new CustomVisualizationDashboard(),
             new DashboardLinkingDashboard(),
+            new FieldListSorting(),
             new FixedLines(),
             new GoogleBigQueryDashboard(),
             new GoogleSheetDashboard(),

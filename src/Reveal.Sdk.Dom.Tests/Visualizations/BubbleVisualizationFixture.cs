@@ -194,6 +194,7 @@ public class BubbleVisualizationFixture
                   "QuickFilters": [],
                   "AdditionalTables": [],
                   "ServiceAdditionalTables": [],
+                  "FieldListSorting": "Asc",
                   "DataSourceItem": {
                     "_type": "DataSourceItemType",
                     "Id": "080cc17d-4a0a-4837-aa3f-ef2571ea443a",

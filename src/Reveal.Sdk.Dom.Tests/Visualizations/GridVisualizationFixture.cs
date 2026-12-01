@@ -194,6 +194,7 @@ public class GridVisualizationFixture
                 "QuickFilters" : [ ],
                 "AdditionalTables" : [ ],
                 "ServiceAdditionalTables" : [ ],
+                "FieldListSorting" : "Asc",
                 "DataSourceItem" : {
                   "_type" : "DataSourceItemType",
                   "Id" : "51030e9e-7f1d-4552-a252-0256f1880fac",
