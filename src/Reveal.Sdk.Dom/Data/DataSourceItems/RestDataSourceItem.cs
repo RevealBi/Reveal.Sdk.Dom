@@ -35,6 +35,9 @@ namespace Reveal.Sdk.Dom.Data
 
         public void AddHeader(HeaderType headerType, string value)
         {
+            if (ResourceItemDataSource == null)
+                return;
+
             var propertyKey = "Headers";
 
             var headerValue = $"{AddDashesToEnumName(headerType.ToString())}={value}";

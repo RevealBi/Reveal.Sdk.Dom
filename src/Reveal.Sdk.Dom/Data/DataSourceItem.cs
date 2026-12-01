@@ -85,6 +85,11 @@ namespace Reveal.Sdk.Dom.Data
             }
         }
 
+        internal void SetFieldsWithoutNotification(List<IField> fields)
+        {
+            _fields = fields;
+        }
+
         private DataSource _dataSource;
         /// <summary>
         /// The data source for the current DataSourceItem. This is set internally by a data source builder and is only used during the RdashDocumentValidator process.

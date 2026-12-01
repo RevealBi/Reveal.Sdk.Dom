@@ -101,7 +101,8 @@ namespace Reveal.Sdk.Dom.Visualizations
             var dataSourceItem = DataDefinition.DataSourceItem;
             if (DataDefinition is TabularDataDefinition tdd)
             {
-                dataSourceItem.Fields = tdd.Fields.Clone();
+                // Keeps the item's parameters as they are, which the Fields setter of some items rebuilds.
+                dataSourceItem.SetFieldsWithoutNotification(tdd.Fields.Clone());
             }
 
             var document = ((IParentDocument)this).Document;
