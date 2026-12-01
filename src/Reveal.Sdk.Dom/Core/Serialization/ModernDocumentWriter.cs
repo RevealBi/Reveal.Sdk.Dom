@@ -108,7 +108,9 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
         private static void PrepareTextFormatting(JObject settings, JObject spec)
         {
-            if ((bool?)settings?["SingleValueFormattingEnabled"] != true)
+            // Only text (single value) visualizations: gauges also carry the flag, but the editor keeps their bands
+            // in GaugeBands, so copying them into the value's conditional formatting would add something it never wrote.
+            if ((bool?)settings?["SingleValueFormattingEnabled"] != true || (string)settings["ViewType"] != "SingleValue")
                 return;
             var value = (spec["Value"] as JArray)?.FirstOrDefault() as JObject;
             var measure = value?["SummarizationField"] as JObject ?? value?["XmlaMeasure"] as JObject;

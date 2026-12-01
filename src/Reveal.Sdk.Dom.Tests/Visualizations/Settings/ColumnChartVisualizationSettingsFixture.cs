@@ -56,6 +56,8 @@ public class ColumnChartVisualizationSettingsFixture
               "AxisTitlesMode" : "None",
               "GridLinesMode" : "None",
               "ShowLegends" : true,
+              "LegendLocation" : null,
+              "LegendHorizontalAlignment" : null,
               "BrushOffsetIndex" : null,
               "ChartType" : "Column",
               "VisualizationType" : "CHART"
