@@ -53,6 +53,26 @@ public class GaugeAndMapSettingsFixture
         Assert.False((bool)settings["SingleValueFormattingEnabled"]);
     }
 
+    [Theory]
+    [MemberData(nameof(Gauges))]
+    public void LoadFromJson_KeepsSingleValueFormattingEnabled_WithoutAddingConditionalFormattingToTheValue(Type type)
+    {
+        // Arrange: a gauge with a bound value and the flag on, as the editor writes most gauges
+        var document = Document(type);
+        ((IValues)document.Visualizations[0]).SetValue("Amount");
+        var json = JObject.Parse(document.ToJsonString());
+        json["Widgets"][0]["VisualizationSettings"]["SingleValueFormattingEnabled"] = true;
+
+        // Act
+        var saved = JObject.Parse(RoundTrip(json));
+
+        // Assert
+        var widget = saved["Widgets"][0];
+        Assert.True((bool)widget["VisualizationSettings"]["SingleValueFormattingEnabled"]);
+        Assert.Equal(3, ((JArray)widget["VisualizationSettings"]["GaugeBands"]).Count);
+        Assert.Null(widget["VisualizationDataSpec"]["Value"][0]["SummarizationField"]["ConditionalFormatting"]);
+    }
+
     private static JObject Choropleth(string map, params string[] regions)
     {
         var json = JObject.Parse(Document(typeof(ChoroplethVisualization)).ToJsonString());
