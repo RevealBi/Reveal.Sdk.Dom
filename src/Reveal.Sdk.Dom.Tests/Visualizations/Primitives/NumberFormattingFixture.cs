@@ -97,11 +97,35 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
         [InlineData("{ \"MKFormat\": \"None\", \"ApplyMkFormat\": true }", LargeNumberFormat.None)]
         [InlineData("{ \"ApplyMkFormat\": true, \"MKFormat\": \"None\" }", LargeNumberFormat.None)]
         [InlineData("{ \"ApplyMkFormat\": true, \"MKFormat\": \"K\" }", LargeNumberFormat.K)]
+        [InlineData("{ \"MKFormat\": null, \"ApplyMkFormat\": true }", LargeNumberFormat.Auto)]
+        [InlineData("{ \"ApplyMkFormat\": true, \"MKFormat\": null }", LargeNumberFormat.Auto)]
+        [InlineData("{ \"MKFormat\": null }", LargeNumberFormat.None)]
+        [InlineData("{ \"ApplyMkFormat\": null }", LargeNumberFormat.None)]
         public void Deserialize_ReadsLargeNumberFormat_AsRevealDoes(string keys, LargeNumberFormat expected)
         {
             var formatting = JsonConvert.DeserializeObject<NumberFormatting>(LegacyFormatting(JObject.Parse(keys)).ToString());
 
             Assert.Equal(expected, formatting.LargeNumberFormat);
+        }
+
+        [Fact]
+        public void Populate_ResetsApplyMkFormat_BetweenReads()
+        {
+            var formatting = JsonConvert.DeserializeObject<NumberFormatting>("{ \"ApplyMkFormat\": true }");
+
+            JsonConvert.PopulateObject("{}", formatting);
+
+            Assert.Equal(LargeNumberFormat.None, formatting.LargeNumberFormat);
+        }
+
+        [Theory]
+        [InlineData("none", "None")]
+        [InlineData("auto", "Auto")]
+        public void LoadFromJson_ReadsLowercaseMKFormat_WrittenByEarlierTypeScriptVersions(string written, string expected)
+        {
+            var formatting = RoundTrip(LegacyFormatting(new JObject { ["MKFormat"] = written, ["ApplyMkFormat"] = true }));
+
+            Assert.Equal(expected, (string)formatting["MKFormat"]);
         }
     }
 }

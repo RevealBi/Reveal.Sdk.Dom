@@ -19,7 +19,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         [JsonConverter(typeof(StringEnumConverter))]
         public NumberFormattingType FormatType { get; set; } = NumberFormattingType.Number;
 
-        [JsonProperty("MKFormat")]
+        [JsonProperty("MKFormat", NullValueHandling = NullValueHandling.Ignore)]
         [JsonConverter(typeof(StringEnumConverter))]        
         public LargeNumberFormat LargeNumberFormat { get; set; } = LargeNumberFormat.None;
 
@@ -33,22 +33,23 @@ namespace Reveal.Sdk.Dom.Visualizations
 
         // Older dashboards have the boolean ApplyMkFormat instead of MKFormat; Reveal reads it only when MKFormat is missing.
         private const LargeNumberFormat MissingLargeNumberFormat = (LargeNumberFormat)(-1);
-        private bool _applyMkFormat;
+        private bool? _applyMkFormat;
 
         [JsonProperty("ApplyMkFormat")]
-        private bool ApplyMkFormat { set => _applyMkFormat = value; }
+        private bool? ApplyMkFormat { set => _applyMkFormat = value; }
 
         [OnDeserializing]
         internal void ClearLargeNumberFormat(StreamingContext context)
         {
             LargeNumberFormat = MissingLargeNumberFormat;
+            _applyMkFormat = null;
         }
 
         [OnDeserialized]
         internal void ReadLegacyLargeNumberFormat(StreamingContext context)
         {
             if (LargeNumberFormat == MissingLargeNumberFormat)
-                LargeNumberFormat = _applyMkFormat ? LargeNumberFormat.Auto : LargeNumberFormat.None;
+                LargeNumberFormat = _applyMkFormat == true ? LargeNumberFormat.Auto : LargeNumberFormat.None;
         }
     }
 }
