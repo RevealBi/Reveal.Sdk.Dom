@@ -124,6 +124,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
                 "QuickFilters": [],
                 "AdditionalTables": [],
                 "ServiceAdditionalTables": [],
+                "FieldListSorting": "Asc",
                 "DataSourceItem": {
                   "_type": "DataSourceItemType",
                   "Id": "TestID",

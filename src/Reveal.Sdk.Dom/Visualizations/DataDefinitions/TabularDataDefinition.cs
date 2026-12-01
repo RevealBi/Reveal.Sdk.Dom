@@ -1,7 +1,9 @@
 ﻿using Newtonsoft.Json;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Core.Serialization.Converters;
 using Reveal.Sdk.Dom.Filters;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
 namespace Reveal.Sdk.Dom.Visualizations
 {
@@ -39,5 +41,18 @@ namespace Reveal.Sdk.Dom.Visualizations
         //not sure what this is for yet
         [JsonProperty]
         internal List<ServiceAdditionalTable> ServiceAdditionalTables { get; set; } = new List<ServiceAdditionalTable>();
+
+        /// <summary>
+        /// Gets or sets the order of the field list the Reveal editor shows for this data. Asc by default.
+        /// </summary>
+        [JsonConverter(typeof(SortingTypeConverter))]
+        public SortingType FieldListSorting { get; set; } = SortingType.Asc;
+
+        [OnDeserializing]
+        internal void ReadLegacyFieldListSorting(StreamingContext context)
+        {
+            // Reveal reads a missing FieldListSorting as None, not as the Asc a new data spec starts with.
+            FieldListSorting = SortingType.None;
+        }
     }
 }

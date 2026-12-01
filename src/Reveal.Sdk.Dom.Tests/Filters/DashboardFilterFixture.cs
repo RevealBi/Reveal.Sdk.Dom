@@ -47,5 +47,64 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.All(loaded.Filters, filter => Assert.True(filter.IsHidden));
             Assert.All(saved["GlobalFilters"], filter => Assert.True((bool)filter["IsHidden"]));
         }
+
+        [Fact]
+        public void FieldListSorting_IsAscAndWritten_ByDefault()
+        {
+            // Arrange
+            var filter = new DashboardDataFilter("City", CitySource());
+
+            // Act
+            var json = JObject.Parse(filter.ToJsonString());
+
+            // Assert
+            Assert.Equal(SortingType.Asc, filter.DataDefinition.FieldListSorting);
+            Assert.Equal("Asc", (string)json["DataSpec"]["FieldListSorting"]);
+        }
+
+        [Theory]
+        [InlineData("Asc")]
+        [InlineData("Desc")]
+        [InlineData("None")]
+        public void LoadFromJson_KeepsFieldListSorting_WhenDashboardFilterHasIt(string fieldListSorting)
+        {
+            // Arrange: the field list order the Reveal editor saves with a dashboard filter
+            var json = DocumentWithCityFilter();
+            json["GlobalFilters"][0]["DataSpec"]["FieldListSorting"] = fieldListSorting;
+
+            // Act
+            var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+            // Assert
+            Assert.Equal(fieldListSorting, (string)saved["GlobalFilters"][0]["DataSpec"]["FieldListSorting"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_ReadsMissingFieldListSortingAsNone_LikeReveal()
+        {
+            // Arrange
+            var json = DocumentWithCityFilter();
+            ((JObject)json["GlobalFilters"][0]["DataSpec"]).Remove("FieldListSorting");
+
+            // Act
+            var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+            // Assert
+            Assert.Equal("None", (string)saved["GlobalFilters"][0]["DataSpec"]["FieldListSorting"]);
+        }
+
+        private static DataSourceItem CitySource()
+        {
+            return new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField> { new TextField("City"), new NumberField("Sales") });
+        }
+
+        private static JObject DocumentWithCityFilter()
+        {
+            var source = CitySource();
+            var document = new RdashDocument();
+            document.Visualizations.Add(new GridVisualization(source).SetColumns("City", "Sales"));
+            document.Filters.Add(new DashboardDataFilter("City", source));
+            return JObject.Parse(document.ToJsonString());
+        }
     }
 }
