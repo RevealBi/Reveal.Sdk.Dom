@@ -423,5 +423,41 @@ namespace Reveal.Sdk.Dom.Tests.Data
             // Assert
             Assert.Equal(60, (int)saved["Widgets"][0]["DataSpec"]["DataSourceItem"]["Settings"]["DefaultRefreshRate"]);
         }
+
+        [Fact]
+        public void Properties_IsPublic()
+        {
+            var property = typeof(DataSourceItem).GetProperty(nameof(DataSourceItem.Properties));
+
+            Assert.True(property.GetMethod.IsPublic);
+            Assert.True(property.SetMethod.IsPublic);
+        }
+
+        [Fact]
+        public void Properties_ChangesTableSchemaAndDatabase_OfLoadedItem()
+        {
+            // Arrange: an item loaded as the base DataSourceItem, as for a provider without a connector class
+            var dataSource = new MicrosoftSqlServerDataSource { Title = "SQL", Host = "db", Database = "Sales" };
+            var source = new MicrosoftSqlServerDataSourceItem("Orders", "orders", dataSource)
+                .SetFields(new List<IField> { new TextField("City") });
+            var document = new RdashDocument();
+            document.Visualizations.Add(new GridVisualization(source).SetColumns("City"));
+            var json = JObject.Parse(document.ToJsonString());
+            json["DataSources"][0]["Provider"] = "SOME_FUTURE_PROVIDER";
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            var item = loaded.Visualizations[0].DataDefinition.DataSourceItem;
+            Assert.Equal(typeof(DataSourceItem), item.GetType());
+
+            // Act
+            item.Properties["Table"] = "orders_v2";
+            item.Properties["Schema"] = "sales";
+            item.Properties["Database"] = "Sales_v2";
+
+            // Assert
+            var saved = JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"];
+            Assert.Equal("orders_v2", (string)saved["Table"]);
+            Assert.Equal("sales", (string)saved["Schema"]);
+            Assert.Equal("Sales_v2", (string)saved["Database"]);
+        }
     }
 }
