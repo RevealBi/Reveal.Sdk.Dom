@@ -359,6 +359,17 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_LoadFromJson_WithLegacyThemeName_ShouldKeepIt()
+        {
+            var json = JObject.Parse(new RdashDocument("Themed").ToJsonString());
+            json["ThemeName"] = "Rocky Mountain";
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Equal("Rocky Mountain", (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
+        [Fact]
         public void RdashDocument_Save_ShouldSaveDocumentToFile()
         {
             var filePath = Path.Combine(Path.GetTempPath(), $"{Path.GetTempFileName()}.rdash");
