@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Variables;
-using Newtonsoft.Json.Converters;
+using Reveal.Sdk.Dom.Core.Serialization.Converters;
 using System;
 using Reveal.Sdk.Dom.Core;
 using System.IO;
@@ -55,7 +55,7 @@ namespace Reveal.Sdk.Dom
         /// Gets or sets the name of the theme the dashboard will apply to all visualizations.
         /// </summary>
         [JsonProperty("ThemeName")]
-        [JsonConverter(typeof(StringEnumConverter))]
+        [JsonConverter(typeof(ThemeConverter))]
         public Theme Theme { get; set; } = Theme.Mountain;
 
         /// <summary>
