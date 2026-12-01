@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Reveal.Sdk.Dom.Core.Serialization.Converters;
 using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations.Settings;
 using Reveal.Sdk.Dom.Visualizations.VisualizationSpecs;
@@ -29,6 +30,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         public List<IFixedLine> FixedLines { get { return VisualizationDataSpec.FixedLines; } }
 
         [JsonProperty(Order = 7)]
+        [JsonConverter(typeof(CategoryVisualizationDataSpecConverter))]
         internal CategoryVisualizationDataSpec VisualizationDataSpec { get; set; } = new CategoryVisualizationDataSpec();
     }
 }

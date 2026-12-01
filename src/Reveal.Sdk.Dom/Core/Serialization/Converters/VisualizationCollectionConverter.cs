@@ -1,7 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using Reveal.Sdk.Dom.Visualizations;
 
 namespace Reveal.Sdk.Dom.Core.Serialization.Converters
@@ -15,14 +14,30 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
 
             if (token.Type == JTokenType.Array)
             {
-                collection.AddRange(token.ToObject<IEnumerable<IVisualization>>());
+                foreach (var item in token)
+                {
+                    collection.Add(ReadVisualization(item));
+                }
             }
             else if (token.Type == JTokenType.Object)
             {
-                collection.Add(token.ToObject<IVisualization>());
+                collection.Add(ReadVisualization(token));
             }
 
             return collection;
+        }
+
+        // A visualization the library can't read is kept as it was read, instead of failing the whole document.
+        static IVisualization ReadVisualization(JToken token)
+        {
+            try
+            {
+                return token.ToObject<IVisualization>();
+            }
+            catch (Exception e) when (token is JObject json)
+            {
+                return new UnsupportedVisualization((JObject)json.DeepClone(), e.Message);
+            }
         }
     }
 }

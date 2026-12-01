@@ -44,11 +44,10 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
                 using (var jsonStream = jsonEntry.Open())
                 {
-                    using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
+                    // Drops a byte order mark, which the JSON reader rejects.
+                    using (var reader = new StreamReader(jsonStream, Encoding.UTF8))
                     {
-                        var memoryStream = new MemoryStream();
-                        jsonStream.CopyTo(memoryStream);
-                        json = Encoding.UTF8.GetString(memoryStream.ToArray());
+                        json = reader.ReadToEnd();
                     }
                 }
             }

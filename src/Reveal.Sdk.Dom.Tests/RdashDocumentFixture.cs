@@ -328,6 +328,55 @@ namespace Reveal.Sdk.Dom.Tests
             // Add more assertions based on the expected content of the loaded document
         }
 
+        [Theory]
+        [InlineData("Coral Reef")]
+        [InlineData("Hot Air Balloon")]
+        [InlineData("Default Theme")]
+        public void RdashDocument_LoadFromJson_KeepsAThemeNameItDoesntKnow(string themeName)
+        {
+            var document = RdashDocument.LoadFromJson($$"""{ "Title": "Sales", "ThemeName": "{{themeName}}" }""");
+
+            Assert.Equal("Sales", document.Title);
+            Assert.Equal(Theme.Mountain, document.Theme);
+            Assert.Equal(themeName, JObject.Parse(document.ToJsonString())["ThemeName"].Value<string>());
+        }
+
+        [Fact]
+        public void RdashDocument_Theme_ReplacesAThemeNameItDoesntKnow()
+        {
+            var document = RdashDocument.LoadFromJson("""{ "Title": "Sales", "ThemeName": "Coral Reef" }""");
+
+            document.Theme = Theme.Ocean;
+
+            Assert.Equal(Theme.Ocean, document.Theme);
+            Assert.Equal("rvDashboardOceanTheme", JObject.Parse(document.ToJsonString())["ThemeName"].Value<string>());
+        }
+
+        [Fact]
+        public void RdashDocument_LoadFromJson_KeepsTagsThatArentAString()
+        {
+            var document = RdashDocument.LoadFromJson("""{ "Title": "Sales", "Tags": [ "finance", "2024" ] }""");
+
+            Assert.Equal("Sales", document.Title);
+            Assert.True(JToken.DeepEquals(new JArray("finance", "2024"), JObject.Parse(document.ToJsonString())["Tags"]));
+        }
+
+        [Fact]
+        public void RdashDocument_Load_ReadsADashboardJsonWithAByteOrderMark()
+        {
+            var stream = new MemoryStream();
+            using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            using (var writer = new StreamWriter(zipArchive.CreateEntry("Dashboard.json").Open(), new System.Text.UTF8Encoding(true)))
+            {
+                writer.Write("""{ "Title": "Sales" }""");
+            }
+            stream.Position = 0;
+
+            var document = RdashDocument.Load(stream);
+
+            Assert.Equal("Sales", document.Title);
+        }
+
         [Fact]
         public void RdashDocument_Save_ShouldSaveDocumentToFile()
         {

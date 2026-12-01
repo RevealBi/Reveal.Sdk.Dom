@@ -3,6 +3,7 @@ using Reveal.Sdk.Dom.Filters;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Reveal.Sdk.Dom.Core.Utilities
@@ -22,6 +23,12 @@ namespace Reveal.Sdk.Dom.Core.Utilities
 
         private static void ImportVisualization(RdashDocument targetDocument, RdashDocument sourceDocument, IVisualization viz, ImportOptions options)
         {
+            if (viz is UnsupportedVisualization unsupported)
+            {
+                Trace.WriteLine($"Warning: Visualization \"{unsupported.Title}\" ({unsupported.Id}) was not imported, because the library can't read it: {unsupported.Reason}", "warn");
+                return;
+            }
+
             var clonedViz = CloneUtility.Clone(viz);
             clonedViz.Id = Guid.NewGuid().ToString();
 

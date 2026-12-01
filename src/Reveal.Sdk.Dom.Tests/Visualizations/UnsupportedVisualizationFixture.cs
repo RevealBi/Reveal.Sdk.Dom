@@ -1,0 +1,134 @@
+﻿using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Core.Utilities;
+using Reveal.Sdk.Dom.Visualizations;
+using Xunit;
+
+namespace Reveal.Sdk.Dom.Tests.Visualizations;
+
+public class UnsupportedVisualizationFixture
+{
+    // An old map visualization, which the library doesn't model.
+    private static JObject OldMap() => JObject.Parse("""
+        {
+            "Id": "old-map",
+            "Title": "Sales by Region",
+            "IsTitleVisible": true,
+            "ColumnSpan": 30,
+            "RowSpan": 20,
+            "VisualizationSettings": { "_type": "MapVisualizationSettingsType", "VisualizationType": "MAP", "MapId": "USA", "Layers": [ { "Id": 7 } ] },
+            "DataSpec": { "_type": "TabularDataSpecType", "DataSourceItem": { "_type": "DataSourceItemType", "Id": "sales", "DataSourceId": "ds" }, "Fields": [] }
+        }
+        """);
+
+    // A chart whose data the library can't read: an unknown data spec type.
+    private static JObject UnknownDataSpec() => JObject.Parse("""
+        {
+            "Id": "unknown-spec",
+            "Title": "Logo",
+            "IsTitleVisible": false,
+            "ColumnSpan": 10,
+            "RowSpan": 10,
+            "VisualizationSettings": { "_type": "ChartVisualizationSettingsType", "ChartType": "Column" },
+            "DataSpec": { "_type": "SomeFutureDataSpecType", "Path": "logo.png" }
+        }
+        """);
+
+    private static string Dashboard()
+    {
+        var document = new RdashDocument("Sales");
+        document.Visualizations.Add(new TextBoxVisualization("Notes"));
+        var json = JObject.Parse(document.ToJsonString());
+        var widgets = (JArray)json["Widgets"];
+        json["Widgets"] = new JArray(OldMap(), widgets[0], UnknownDataSpec());
+        return json.ToString();
+    }
+
+    private static JArray SavedWidgets(RdashDocument document) => (JArray)JObject.Parse(document.ToJsonString())["Widgets"];
+
+    [Fact]
+    public void Load_LoadsTheRestOfTheDashboard_WhenAVisualizationCantBeRead()
+    {
+        var document = RdashDocument.LoadFromJson(Dashboard());
+
+        Assert.Equal("Sales", document.Title);
+        Assert.Equal(new[] { "Sales by Region", "Notes", "Logo" }, document.Visualizations.Select(v => v.Title));
+        Assert.IsType<TextBoxVisualization>(document.Visualizations[1]);
+    }
+
+    [Fact]
+    public void Save_WritesAVisualizationThatCantBeReadAsItWasRead_InItsPlace()
+    {
+        var document = RdashDocument.LoadFromJson(Dashboard());
+
+        var widgets = SavedWidgets(document);
+        Assert.True(JToken.DeepEquals(OldMap(), widgets[0]), widgets[0].ToString());
+        Assert.Equal("Notes", widgets[1]["Title"].Value<string>());
+        Assert.True(JToken.DeepEquals(UnknownDataSpec(), widgets[2]), widgets[2].ToString());
+    }
+
+    [Fact]
+    public void Load_SaysWhyAVisualizationCantBeRead()
+    {
+        var document = RdashDocument.LoadFromJson(Dashboard());
+
+        var map = Assert.IsType<UnsupportedVisualization>(document.Visualizations[0]);
+        Assert.Contains("MapVisualizationSettingsType", map.Reason);
+        Assert.Equal(ChartType.Unknown, map.ChartType);
+        Assert.Null(map.DataDefinition);
+        var chart = Assert.IsType<UnsupportedVisualization>(document.Visualizations[2]);
+        Assert.Contains("SomeFutureDataSpecType", chart.Reason);
+    }
+
+    [Fact]
+    public void Save_KeepsTheNewPositionSizeAndTitle_OfAVisualizationThatCantBeRead()
+    {
+        var document = RdashDocument.LoadFromJson(Dashboard());
+        var map = document.Visualizations[0];
+        map.Title = "Regions";
+        map.ColumnSpan = 60;
+        map.RowSpan = 40;
+        document.Visualizations.Reverse();
+
+        var expected = OldMap();
+        expected["Title"] = "Regions";
+        expected["ColumnSpan"] = 60;
+        expected["RowSpan"] = 40;
+        var widgets = SavedWidgets(document);
+        Assert.True(JToken.DeepEquals(expected, widgets[2]), widgets[2].ToString());
+    }
+
+    [Fact]
+    public void ToGrid_DoesntConvertAVisualizationThatCantBeRead()
+    {
+        var map = RdashDocument.LoadFromJson(Dashboard()).Visualizations[0];
+
+        Assert.False(VisualizationConverter.CanConvertToGrid(map));
+        Assert.Null(map.ToGrid());
+    }
+
+    [Fact]
+    public void Import_LeavesOutAVisualizationThatCantBeRead_WithAWarningThatNamesIt()
+    {
+        var warnings = new StringWriter();
+        var listener = new TextWriterTraceListener(warnings);
+        Trace.Listeners.Add(listener);
+        try
+        {
+            var target = new RdashDocument("Target");
+
+            target.Import(RdashDocument.LoadFromJson(Dashboard()));
+
+            Trace.Flush();
+            Assert.Equal(new[] { "Notes" }, target.Visualizations.Select(v => v.Title));
+            Assert.Contains("Sales by Region", warnings.ToString());
+            Assert.Contains("Logo", warnings.ToString());
+        }
+        finally
+        {
+            Trace.Listeners.Remove(listener);
+        }
+    }
+}

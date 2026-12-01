@@ -6,6 +6,7 @@
         Semester,
         Quarter,
         Month,
+        Week,
         Day,
         Hour,
         Minute

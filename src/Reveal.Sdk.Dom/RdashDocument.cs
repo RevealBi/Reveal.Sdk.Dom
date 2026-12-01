@@ -8,6 +8,7 @@ using Newtonsoft.Json.Serialization;
 using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Variables;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 using System;
 using Reveal.Sdk.Dom.Core;
 using System.IO;
@@ -53,10 +54,39 @@ namespace Reveal.Sdk.Dom
 
         /// <summary>
         /// Gets or sets the name of the theme the dashboard will apply to all visualizations.
+        /// A loaded dashboard whose theme is not a <see cref="Dom.Theme"/> keeps its theme name when saved, until this property is set.
         /// </summary>
+        [JsonIgnore]
+        public Theme Theme
+        {
+            get => _theme;
+            set
+            {
+                _theme = value;
+                _unknownThemeName = null;
+            }
+        }
+
+        private Theme _theme = Theme.Mountain;
+        private string _unknownThemeName;
+        private static readonly JsonSerializer _themeSerializer = JsonSerializer.Create(new JsonSerializerSettings { Converters = { new StringEnumConverter() } });
+
         [JsonProperty("ThemeName")]
-        [JsonConverter(typeof(StringEnumConverter))]
-        public Theme Theme { get; set; } = Theme.Mountain;
+        internal string ThemeName
+        {
+            get => _unknownThemeName ?? JToken.FromObject(_theme, _themeSerializer).Value<string>();
+            set
+            {
+                try
+                {
+                    Theme = new JValue(value).ToObject<Theme>(_themeSerializer);
+                }
+                catch (JsonSerializationException)
+                {
+                    _unknownThemeName = value;
+                }
+            }
+        }
 
         /// <summary>
         /// Gets the name of the API that created the .rdash file.
@@ -85,8 +115,9 @@ namespace Reveal.Sdk.Dom
         /// </summary>
         public bool UseAutoLayout { get; set; } = true;
 
+        // Any JSON, as Reveal writes a string but a hand-edited dashboard may have something else.
         [JsonProperty]
-        internal string Tags { get; set; }
+        internal JToken Tags { get; set; }
 
         /// <summary>
         /// Gets the collection of data sources available for creating visualizations.
