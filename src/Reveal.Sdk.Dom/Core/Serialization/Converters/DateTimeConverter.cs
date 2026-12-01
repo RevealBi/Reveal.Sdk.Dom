@@ -32,7 +32,8 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
                 var value = jObject["value"];
                 if (value != null)
                 {
-                    return value.Value<DateTime>();
+                    // Documents are read without date parsing, so the value is still a string here.
+                    return value.ToObject<DateTime>(serializer);
                 }
                 //todo: need to handle the option of XML date time which is a string
                 //this code logic can be found on line 248 of JsonUtility.cs in DataLayer.WPF

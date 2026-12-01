@@ -13,7 +13,8 @@ namespace Reveal.Sdk.Dom.Core.Utilities
 
             var deserializeSettings = new JsonSerializerSettings
             {
-                ObjectCreationHandling = ObjectCreationHandling.Replace
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
+                DateParseHandling = DateParseHandling.None // as when loading a document
             };
             var serializeSettings = new JsonSerializerSettings
             {

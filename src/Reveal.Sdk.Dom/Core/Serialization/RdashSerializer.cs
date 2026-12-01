@@ -58,7 +58,11 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
         internal static RdashDocument Deserialize(string json)
         {
-            return JsonConvert.DeserializeObject<RdashDocument>(json);
+            // Loading must not reinterpret date-looking string values as timestamps either.
+            return JsonConvert.DeserializeObject<RdashDocument>(json, new JsonSerializerSettings
+            {
+                DateParseHandling = DateParseHandling.None
+            });
         }
 
         internal static string SerializeDocument(RdashDocument document)
