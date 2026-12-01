@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
@@ -142,9 +142,11 @@ public class ScatterMapVisualizationSettingsFixture
         json["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"] = JValue.CreateNull();
 
         // Act
-        var roundTripJson = RdashDocument.LoadFromJson(json.ToString()).ToJsonString();
+        var loaded = RdashDocument.LoadFromJson(json.ToString());
+        var roundTripJson = loaded.ToJsonString();
 
         // Assert
+        Assert.NotNull(((ScatterMapVisualization)loaded.Visualizations[0]).Settings.Zoom);
         Assert.Null(JObject.Parse(roundTripJson)["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"]);
     }
 

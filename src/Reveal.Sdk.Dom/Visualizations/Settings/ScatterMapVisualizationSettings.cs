@@ -49,10 +49,16 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         /// Gets the zoom and position of the map. While its size is 0x0, it isn't saved and Reveal shows the whole map.
         /// </summary>
         [JsonProperty("ZoomRectangle")]
-        public MapZoomRectangle Zoom { get; internal set; } = new MapZoomRectangle();
+        public MapZoomRectangle Zoom
+        {
+            get => _zoom;
+            // A loaded "ZoomRectangle": null means no zoom, so keep an instance to configure.
+            internal set => _zoom = value ?? new MapZoomRectangle();
+        }
+        private MapZoomRectangle _zoom = new MapZoomRectangle();
 
         // Reveal draws a 0x0 zoom area as an empty map; leaving it out shows the whole map.
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public bool ShouldSerializeZoom() => Zoom != null && (Zoom.DegreesLongitude != 0 || Zoom.DegreesLatitude != 0);
+        public bool ShouldSerializeZoom() => Zoom.DegreesLongitude != 0 || Zoom.DegreesLatitude != 0;
     }
 }
