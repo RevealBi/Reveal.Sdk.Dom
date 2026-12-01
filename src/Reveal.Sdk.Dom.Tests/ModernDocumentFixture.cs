@@ -119,6 +119,19 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Single(chart.Labels); // Serialization does not mutate the developer's configured labels.
         }
 
+        [Fact]
+        public void LoadFromJson_WithWeekDateAggregation_LoadsAndSavesWeek()
+        {
+            var chart = new ColumnChartVisualization(DataSource()).SetLabel(new DateDataField("Date") { AggregationType = DateAggregationType.Quarter }).SetValue("Sales");
+            var document = new RdashDocument(); document.Visualizations.Add(chart);
+            var json = JObject.Parse(document.ToJsonString());
+            json["Widgets"][0]["VisualizationDataSpec"]["Rows"][0]["SummarizationField"]["DateAggregationType"] = "Week";
+
+            var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+            Assert.Equal("Week", (string)saved["Widgets"][0]["VisualizationDataSpec"]["Rows"][0]["SummarizationField"]["DateAggregationType"]);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
