@@ -2,6 +2,7 @@ using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Filters;
 using Reveal.Sdk.Dom.Visualizations;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -46,6 +47,83 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Equal(2, loaded.Filters.Count);
             Assert.All(loaded.Filters, filter => Assert.True(filter.IsHidden));
             Assert.All(saved["GlobalFilters"], filter => Assert.True((bool)filter["IsHidden"]));
+        }
+
+        // Every dashboard filter type; IsReadOnly is on their common base.
+        public static IEnumerable<object[]> FilterTypes => new List<object[]>
+        {
+            new object[] { "DateGlobalFilterType", typeof(DashboardDateFilter) },
+            new object[] { "TabularGlobalFilterType", typeof(DashboardDataFilter) },
+            new object[] { "XmlaGlobalFilterType", typeof(DashboardXmlaFilter) },
+        };
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void IsReadOnly_IsFalseAndWritten_ByDefault(string _, Type filterType)
+        {
+            // Arrange
+            var filter = (DashboardFilter)Activator.CreateInstance(filterType, nonPublic: true);
+
+            // Act
+            var json = JObject.Parse(filter.ToJsonString());
+
+            // Assert
+            Assert.False(filter.IsReadOnly);
+            Assert.False((bool)json["IsReadOnly"]);
+        }
+
+        [Theory]
+        [MemberData(nameof(FilterTypes))]
+        public void IsReadOnly_IsWrittenAndLoaded_WhenSet(string typeName, Type filterType)
+        {
+            // Arrange
+            var filter = (DashboardFilter)Activator.CreateInstance(filterType, nonPublic: true);
+            filter.IsReadOnly = true;
+
+            // Act
+            var json = JObject.Parse(filter.ToJsonString());
+            var loaded = RdashDocument.LoadFromJson(new JObject { ["GlobalFilters"] = new JArray(json) }.ToString()).Filters[0];
+
+            // Assert
+            Assert.Equal(typeName, (string)json["_type"]);
+            Assert.True((bool)json["IsReadOnly"]);
+            Assert.IsType(filterType, loaded);
+            Assert.True(loaded.IsReadOnly);
+        }
+
+        [Fact]
+        public void LoadFromJson_KeepsIsReadOnly_WhenEditorMadeFiltersReadOnly()
+        {
+            // Arrange: dashboard filters as the Reveal editor saves them, some marked read-only (#453)
+            var filters = new JArray
+            {
+                new JObject { ["_type"] = "DateGlobalFilterType", ["Id"] = "_date", ["Title"] = "Date Filter", ["IsReadOnly"] = false, ["RuleType"] = "AllTime", ["IncludeToday"] = true },
+                new JObject { ["_type"] = "TabularGlobalFilterType", ["Id"] = "country", ["Title"] = "Country", ["IsReadOnly"] = true, ["SelectedFieldName"] = "Country", ["SelectedItems"] = new JArray() },
+                new JObject { ["_type"] = "XmlaGlobalFilterType", ["Id"] = "region", ["Title"] = "Region", ["IsReadOnly"] = true, ["HierarchyUniqueName"] = "[Geography].[Region]", ["SelectedItems"] = new JArray() },
+            };
+            var json = new JObject { ["Title"] = "Filters", ["FormatVersion"] = 9, ["GlobalFilters"] = filters };
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            var saved = JObject.Parse(loaded.ToJsonString());
+
+            // Assert
+            Assert.Equal(new[] { false, true, true }, loaded.Filters.Select(filter => filter.IsReadOnly));
+            Assert.Equal(new[] { "_date", "country", "region" }, saved["GlobalFilters"].Select(filter => (string)filter["Id"]));
+            Assert.Equal(new[] { false, true, true }, saved["GlobalFilters"].Select(filter => (bool)filter["IsReadOnly"]));
+        }
+
+        [Fact]
+        public void LoadFromJson_LoadsFilterAsEditable_WhenIsReadOnlyIsMissing()
+        {
+            // Arrange: dashboards saved by older editors don't write IsReadOnly
+            var filter = new JObject { ["_type"] = "TabularGlobalFilterType", ["Id"] = "country", ["Title"] = "Country", ["SelectedFieldName"] = "Country", ["SelectedItems"] = new JArray() };
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(new JObject { ["GlobalFilters"] = new JArray(filter) }.ToString());
+
+            // Assert
+            Assert.False(loaded.Filters[0].IsReadOnly);
         }
     }
 }

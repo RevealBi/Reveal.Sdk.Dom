@@ -16,6 +16,11 @@ namespace Reveal.Sdk.Dom.Filters
         /// </summary>
         public bool IsHidden { get; set; }
 
+        /// <summary>
+        /// Gets or sets whether the filter is read-only, so dashboard users can't change its selection.
+        /// </summary>
+        public bool IsReadOnly { get; set; }
+
         //todo: figure this out
         [JsonProperty]
         internal string CrossFilteringSourceWidgetId { get; set; }
