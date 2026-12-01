@@ -38,22 +38,22 @@ namespace Reveal.Sdk.Dom.Data
             set
             {
                 ResourceItem.Properties.SetItem("Url", value);
-                ResourceItemDataSource.Properties.SetItem("Url", value);
+                ResourceItemDataSource?.Properties.SetItem("Url", value);
             }
         }
 
         [JsonIgnore]
         public bool IsAnonymous
         {
-            get { return ResourceItemDataSource.Properties.GetValue<bool>("_rpUseAnonymousAuthentication"); }
-            set { ResourceItemDataSource.Properties.SetItem("_rpUseAnonymousAuthentication", value); }
+            get { return ResourceItemDataSource != null && ResourceItemDataSource.Properties.GetValue<bool>("_rpUseAnonymousAuthentication"); }
+            set { ResourceItemDataSource?.Properties.SetItem("_rpUseAnonymousAuthentication", value); }
         }
 
         public void UseCsv()
         {
             ClearJsonConfig();
             DataSource = new CsvDataSource();
-            ResourceItemDataSource.Properties.SetItem("Result-Type", ".csv");
+            ResourceItemDataSource?.Properties.SetItem("Result-Type", ".csv");
         }
 
         public void UseExcel(string sheet = null, ExcelFileType fileType = ExcelFileType.Xlsx)
@@ -62,7 +62,7 @@ namespace Reveal.Sdk.Dom.Data
             DataSource = new ExcelDataSource();
 
             var fileExt = fileType == ExcelFileType.Xlsx ? ".xlsx" : ".xls";
-            ResourceItemDataSource.Properties.SetItem("Result-Type", fileExt);
+            ResourceItemDataSource?.Properties.SetItem("Result-Type", fileExt);
 
             if (sheet != null)
                 Properties.SetItem("Sheet", sheet);
@@ -86,7 +86,7 @@ namespace Reveal.Sdk.Dom.Data
 
         protected override void OnFieldsPropertyChanged(List<IField> fields)
         {
-            Parameters.Add("config", BuildConfig(fields));
+            Parameters["config"] = BuildConfig(fields);
         }
 
         private Dictionary<string, object> BuildConfig(IEnumerable<IField> fields)

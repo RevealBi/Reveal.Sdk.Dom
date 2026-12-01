@@ -49,9 +49,15 @@ namespace Reveal.Sdk.Dom.Filters
         public static DateFilterRule ToDate(PeriodType period, bool includeToday = true)
             => Relative(PeriodRelation.ToDate, 1, period, includeToday);
 
-        /// <summary>An inclusive date range. A null endpoint leaves that side of the range unrestricted.</summary>
+        /// <summary>
+        /// An inclusive range of calendar dates. A null endpoint leaves that side of the range unrestricted.
+        /// Each endpoint keeps only its calendar date, whatever its <see cref="DateTime.Kind"/>, and is written as UTC midnight of that date
+        /// (as Reveal and the TypeScript library write it), so browsers in any time zone read the same date.
+        /// </summary>
         public static DateFilterRule Custom(DateTime? from, DateTime? to)
         {
+            from = CalendarDate(from);
+            to = CalendarDate(to);
             if (from > to)
                 throw new ArgumentException("The end of the range must not precede its start.", nameof(to));
 
@@ -61,6 +67,9 @@ namespace Reveal.Sdk.Dom.Filters
                 CustomDateRange = new DateRange { From = from, To = to }
             };
         }
+
+        private static DateTime? CalendarDate(DateTime? date)
+            => date.HasValue ? DateTime.SpecifyKind(date.Value.Date, DateTimeKind.Utc) : (DateTime?)null;
 
         /// <summary>Matches all dates (no date restriction).</summary>
         public static DateFilterRule AllTime => new DateFilterRule { RuleType = DateRuleType.AllTime };

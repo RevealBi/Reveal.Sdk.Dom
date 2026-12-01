@@ -179,6 +179,7 @@ namespace Reveal.Sdk.Dom
         /// </summary>
         /// <param name="filePath">The file path to the dashboard file (.rdash).</param>
         /// <returns>The <see cref="RdashDocument"/> representing the contents of the loaded .rdash file.</returns>
+        /// <exception cref="InvalidDataException">Thrown if the file has no Dashboard.json entry.</exception>
         public static RdashDocument Load(string filePath)
         {
             return RdashSerializer.Load(filePath);
@@ -189,6 +190,7 @@ namespace Reveal.Sdk.Dom
         /// </summary>
         /// <param name="stream">The dashboard file stream</param>
         /// <returns></returns>
+        /// <exception cref="InvalidDataException">Thrown if the stream has no Dashboard.json entry.</exception>
         public static RdashDocument Load(Stream stream)
         {
             return RdashSerializer.Load(stream);

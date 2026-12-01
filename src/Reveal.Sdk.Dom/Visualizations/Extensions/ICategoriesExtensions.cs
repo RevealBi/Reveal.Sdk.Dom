@@ -6,7 +6,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         public static T SetCategory<T>(this T visualization, string field)
             where T : ICategories
         {
-            return visualization.SetCategory(new TextDataField(field));
+            return visualization.SetCategory(DimensionDataFieldFactory.Create(visualization, field));
         }
 
         public static T SetCategory<T>(this T visualization, DimensionDataField field)
@@ -25,7 +25,7 @@ namespace Reveal.Sdk.Dom.Visualizations
             {
                 visualization.Categories.Add(new DimensionColumn()
                 {
-                    DataField = new TextDataField(field)
+                    DataField = DimensionDataFieldFactory.Create(visualization, field)
                 });
             }
             return visualization;

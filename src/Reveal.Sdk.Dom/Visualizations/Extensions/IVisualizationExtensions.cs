@@ -72,7 +72,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         {
             if (dashboardFilter is DashboardDateFilter dateFilter)
             {
-                visualization.FilterBindings.Add(new DashboardDateFilterBinding(dateFilter, fieldName ?? "Date"));
+                visualization.FilterBindings.Add(new DashboardDateFilterBinding(dateFilter, fieldName ?? GetOnlyDateFieldName(visualization)));
             }
             else if (dashboardFilter is DashboardDataFilter dataFilter)
             {
@@ -90,6 +90,27 @@ namespace Reveal.Sdk.Dom.Visualizations
                 visualization.ConnectDashboardFilter(filter);
             }
             return visualization;
+        }
+
+        private static string GetOnlyDateFieldName(IVisualization visualization)
+        {
+            var fields = visualization.DataDefinition is TabularDataDefinition tdd
+                ? tdd.Fields
+                : visualization.DataDefinition?.DataSourceItem?.Fields;
+            var dateFields = (fields ?? Enumerable.Empty<IField>()).Where(f => f is DateField || f is DateTimeField).ToList();
+            if (dateFields.Count > 1)
+            {
+                // Without a field name, a date filter used to bind a field called "Date": keep doing that when the item has one.
+                var named = dateFields.FirstOrDefault(f => f.FieldName == "Date");
+                if (named != null)
+                    return named.FieldName;
+            }
+            if (dateFields.Count != 1)
+            {
+                var found = dateFields.Count == 0 ? "has no date field" : $"has {dateFields.Count} date fields and none is named \"Date\"";
+                throw new InvalidOperationException($"Cannot connect a dashboard date filter to \"{visualization.Title}\": its data source item {found}. Pass the field name to ConnectDashboardFilter(filter, fieldName).");
+            }
+            return dateFields[0].FieldName;
         }
     }
 }

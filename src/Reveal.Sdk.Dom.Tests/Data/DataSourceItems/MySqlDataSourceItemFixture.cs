@@ -30,6 +30,21 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
         }
 
         [Fact]
+        public void Constructor_SetsTitleTableAndDataSource_WhenGivenMySqlDataSource()
+        {
+            // Arrange
+            var dataSource = new MySqlDataSource();
+
+            // Act
+            var item = new MySqlDataSourceItem("Orders", "orders", dataSource);
+
+            // Assert
+            Assert.Equal("Orders", item.Title);
+            Assert.Equal("orders", item.Table);
+            Assert.Equal(dataSource, item.DataSource);
+        }
+
+        [Fact]
         public void Constructor_CopiesAllSettings_WhenDataSourceIsGeneric()
         {
             // Arrange

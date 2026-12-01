@@ -39,16 +39,16 @@ namespace Reveal.Sdk.Dom.Core.Serialization
             using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Read))
             {
                 var jsonEntry = zipArchive.Entries.FirstOrDefault(e => e.Name == _rdashJsonFileName);
-                if (jsonEntry != null)
+                if (jsonEntry == null)
+                    throw new InvalidDataException($"{_rdashJsonFileName} not found in the zip file");
+
+                using (var jsonStream = jsonEntry.Open())
                 {
-                    using (var jsonStream = jsonEntry.Open())
+                    using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
                     {
-                        using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
-                        {
-                            var memoryStream = new MemoryStream();
-                            jsonStream.CopyTo(memoryStream);
-                            json = Encoding.UTF8.GetString(memoryStream.ToArray());
-                        }
+                        var memoryStream = new MemoryStream();
+                        jsonStream.CopyTo(memoryStream);
+                        json = Encoding.UTF8.GetString(memoryStream.ToArray());
                     }
                 }
             }
@@ -58,7 +58,9 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
         internal static RdashDocument Deserialize(string json)
         {
-            return JsonConvert.DeserializeObject<RdashDocument>(json);
+            var document = JsonConvert.DeserializeObject<RdashDocument>(json);
+            LoadedDataSourceTypes.Apply(document);
+            return document;
         }
 
         internal static string SerializeDocument(RdashDocument document)
@@ -90,14 +92,16 @@ namespace Reveal.Sdk.Dom.Core.Serialization
         {
             dashboard.SavedWith = GlobalConstants.RdashDocument.SavedWith;
 
-            using (var fileStream = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write))
+            // Serialize (and validate) before opening the file, so a document that fails validation leaves an existing file intact.
+            var json = dashboard.ToJsonString();
+
+            using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
             {
                 using (var zipArchive = new ZipArchive(fileStream, ZipArchiveMode.Create))
                 {
                     var dashboardEntry = zipArchive.CreateEntry(_rdashJsonFileName);
                     using (var streamWriter = new StreamWriter(dashboardEntry.Open()))
                     {
-                        var json = dashboard.ToJsonString();
                         streamWriter.Write(json);
                     }
                 }

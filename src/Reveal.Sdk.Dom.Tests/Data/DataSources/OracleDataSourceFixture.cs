@@ -8,6 +8,7 @@ using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using Reveal.Sdk.Dom.Visualizations;
 using Reveal.Sdk.Dom.Core.Serialization;
+using Newtonsoft.Json;
 
 namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 {
@@ -36,7 +37,57 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             // Assert
             Assert.Equal(service, dataSource.Service);
-            Assert.Equal(service, dataSource.Properties.GetValue<string>("Service"));
+            Assert.Equal(service, dataSource.Properties.GetValue<string>("SERVICE_NAME"));
+            Assert.False(dataSource.Properties.ContainsKey("Service"));
+        }
+
+        [Fact]
+        public void Service_ReadsServiceKey_WhenLoadedFromOlderJson()
+        {
+            // Arrange
+            var json = """{ "_type": "DataSourceType", "Id": "oracle", "Provider": "ORACLE", "Properties": { "Service": "ORCLPDB1" } }""";
+
+            // Act
+            var dataSource = JsonConvert.DeserializeObject<OracleDataSource>(json);
+
+            // Assert
+            Assert.Equal("ORCLPDB1", dataSource.Service);
+        }
+
+        [Fact]
+        public void Service_ReplacesServiceKey_WhenSetOnOlderJson()
+        {
+            // Arrange
+            var json = """{ "_type": "DataSourceType", "Id": "oracle", "Provider": "ORACLE", "Properties": { "Service": "ORCLPDB1" } }""";
+            var dataSource = JsonConvert.DeserializeObject<OracleDataSource>(json);
+
+            // Act
+            dataSource.Service = "ORCLPDB2";
+
+            // Assert
+            Assert.Equal("ORCLPDB2", dataSource.Properties.GetValue<string>("SERVICE_NAME"));
+            Assert.False(dataSource.Properties.ContainsKey("Service"));
+        }
+
+        [Fact]
+        public void ToJsonString_WritesServiceName_ForOracleServiceDataSource()
+        {
+            // Arrange
+            var dataSource = new OracleDataSource { Id = "oracleServiceId", Host = "db", Service = "ORCLPDB1" };
+            var dataSourceItem = new OracleDataSourceItem("Employees", dataSource)
+            {
+                Table = "EMPLOYEES",
+                Fields = new List<IField> { new NumberField("EMPLOYEE_ID") }
+            };
+            var document = new RdashDocument("Oracle");
+            document.Visualizations.Add(new GridVisualization("Employees", dataSourceItem).SetColumns("EMPLOYEE_ID"));
+
+            // Act
+            var properties = JObject.Parse(document.ToJsonString())["DataSources"].First()["Properties"];
+
+            // Assert
+            Assert.Equal("ORCLPDB1", properties["SERVICE_NAME"]?.ToString());
+            Assert.Null(properties["Service"]);
         }
 
         [Theory]

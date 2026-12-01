@@ -14,8 +14,12 @@ namespace Reveal.Sdk.Dom.Data
         [JsonIgnore]
         public string Service
         {
-            get => Properties.GetValue<string>("Service");
-            set => Properties.SetItem("Service", value);
+            get => Properties.GetValue<string>("SERVICE_NAME") ?? Properties.GetValue<string>("Service");
+            set
+            {
+                Properties.SetItem("SERVICE_NAME", value);
+                Properties.Remove("Service");
+            }
         }
 
         //todo: should this be two separate objects?
