@@ -61,8 +61,11 @@ namespace Reveal.Sdk.Dom.Data
         [JsonIgnore]
         public bool IsXmla => !HasTabularData && !HasAsset;
 
+        /// <summary>
+        /// A dictionary of additional properties specific to the data source provider, such as the item's Table, Schema or Database.
+        /// </summary>
         [JsonProperty]
-        internal Dictionary<string, object> Properties { get; set; } = new Dictionary<string, object>();
+        public Dictionary<string, object> Properties { get; set; } = new Dictionary<string, object>();
 
         [JsonProperty]
         internal Dictionary<string, object> Settings { get; set; }
