@@ -1,4 +1,7 @@
 ﻿using Moq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Filters;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
@@ -160,6 +163,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Extensions
             var mockVS = new Mock<IVisualization>() { };
 
             var dataDefinition = new TabularDataDefinition();
+            dataDefinition.Fields.Add(new DateField("Date"));
 
             mockVS.SetupGet(p => p.DataDefinition).Returns(dataDefinition);
             mockVS.SetupGet(p => p.FilterBindings).Returns(new List<Binding>());
@@ -250,6 +254,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Extensions
             var mockVS = new Mock<IVisualization>() { };
 
             var dataDefinition = new TabularDataDefinition();
+            dataDefinition.Fields.Add(new DateField("Date"));
 
             mockVS.SetupGet(p => p.DataDefinition).Returns(dataDefinition);
             mockVS.SetupGet(p => p.FilterBindings).Returns(new List<Binding>());
@@ -274,6 +279,79 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Extensions
             // Assert
             Assert.Equivalent(expectedDashboardFilterBindings, visualization.FilterBindings);
         }
+
+        [Theory]
+        [InlineData(typeof(DateField))]
+        [InlineData(typeof(DateTimeField))]
+        public void ConnectDashboardFilter_WithoutFieldName_BindsTheOnlyDateField(Type dateFieldType)
+        {
+            var dateField = (IField)Activator.CreateInstance(dateFieldType, "order_date");
+            var visualization = new GridVisualization(Orders(new TextField("region"), dateField, new NumberField("total")));
+            var dateFilter = new DashboardDateFilter("Order date", DateFilterRule.AllTime);
+
+            visualization.ConnectDashboardFilter(dateFilter);
+
+            Assert.Equal(new[] { "order_date" }, BoundFieldNames(visualization));
+        }
+
+        [Fact]
+        public void ConnectDashboardFilters_WithDateAndDataFilters_BindsTheOnlyDateField()
+        {
+            var orders = Orders(new TextField("region"), new DateField("order_date"), new NumberField("total"));
+            var visualization = new GridVisualization(orders);
+            var dateFilter = new DashboardDateFilter("Order date", DateFilterRule.AllTime);
+            var regionFilter = new DashboardDataFilter("region", orders);
+
+            visualization.ConnectDashboardFilters(dateFilter, regionFilter);
+
+            Assert.Equal(new[] { "order_date", "region" }, BoundFieldNames(visualization));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(2)]
+        public void ConnectDashboardFilter_WithoutFieldName_ThrowsUnlessTheItemHasOneDateField(int dateFieldCount)
+        {
+            var fields = new List<IField> { new TextField("region"), new NumberField("total") };
+            for (var i = 0; i < dateFieldCount; i++)
+                fields.Add(new DateField($"date{i}"));
+            var dateFilter = new DashboardDateFilter("Order date", DateFilterRule.AllTime);
+
+            var connectOne = Assert.Throws<InvalidOperationException>(() => new GridVisualization(Orders(fields.ToArray())).ConnectDashboardFilter(dateFilter));
+            var connectMany = Assert.Throws<InvalidOperationException>(() => new GridVisualization(Orders(fields.ToArray())).ConnectDashboardFilters(dateFilter));
+
+            Assert.Contains("field name", connectOne.Message);
+            Assert.Contains("field name", connectMany.Message);
+        }
+
+        [Fact]
+        public void ConnectDashboardFilter_WithoutFieldName_BindsTheDateFieldNamedDateWhenTheItemHasSeveral()
+        {
+            var visualization = new GridVisualization(Orders(new DateTimeField("ShipDate"), new DateField("Date")));
+            var dateFilter = new DashboardDateFilter("Order date", DateFilterRule.AllTime);
+
+            visualization.ConnectDashboardFilter(dateFilter);
+
+            Assert.Equal(new[] { "Date" }, BoundFieldNames(visualization));
+        }
+
+        [Fact]
+        public void ConnectDashboardFilter_WithFieldName_BindsThatFieldWhenTheItemHasSeveralDateFields()
+        {
+            var visualization = new GridVisualization(Orders(new DateField("order_date"), new DateTimeField("ship_date")));
+            var dateFilter = new DashboardDateFilter("Ship date", DateFilterRule.AllTime);
+
+            visualization.ConnectDashboardFilter(dateFilter, "ship_date");
+
+            Assert.Equal(new[] { "ship_date" }, BoundFieldNames(visualization));
+        }
+
+        private static DataSourceItem Orders(params IField[] fields) =>
+            new DataSourceItemFactory().Create(DataSourceType.REST, "Orders", "orders").SetFields(fields);
+
+        private static string[] BoundFieldNames(IVisualization visualization) =>
+            JObject.Parse(JsonConvert.SerializeObject(visualization))["DataSpec"]["Bindings"]["Bindings"]
+                .Select(binding => (string)binding["Source"]["FieldName"]).ToArray();
 
         private class Mock_IFilter : IFilter { }
 

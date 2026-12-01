@@ -160,7 +160,7 @@ namespace Reveal.Sdk.Dom.Tests
         [InlineData(false)]
         public void RdashDocument_Import_IncludeDashboardFilters(bool includeDashboardFilters)
         {
-            var dataSourceItem = new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField>() { new TextField("Test") });
+            var dataSourceItem = new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField>() { new TextField("Test"), new DateField("Date") });
 
             var sourceDocument = new RdashDocument();
             var dateFilter = new DashboardDateFilter("My Date Filter", DateFilterRule.Last(1, PeriodType.Year));

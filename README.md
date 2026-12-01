@@ -86,7 +86,7 @@ Passing an explicit null rule to a constructor or `Rule` is invalid; use `DateFi
 
 #### Date filter IDs, bindings, and links
 
-Date bindings and visualization imports use the selected filter's `Id`. Replace `new DashboardDateFilterBinding("OrderDate")` with `new DashboardDateFilterBinding(salesDate, "OrderDate")`, or use `visualization.ConnectDashboardFilter(salesDate, "OrderDate")`.
+Date bindings and visualization imports use the selected filter's `Id`. Replace `new DashboardDateFilterBinding("OrderDate")` with `new DashboardDateFilterBinding(salesDate, "OrderDate")`, or use `visualization.ConnectDashboardFilter(salesDate, "OrderDate")`. Without a field name, `ConnectDashboardFilter` and `ConnectDashboardFilters` bind each date filter to the item's only `DateField` or `DateTimeField` (or, when it has several, the one named `Date`), and throw when there is no such field; pass the field name to `ConnectDashboardFilter` in that case.
 
 Date links require the source filter and the target filter (or its ID). This supports dashboards with multiple date filters and different IDs in each dashboard:
 
