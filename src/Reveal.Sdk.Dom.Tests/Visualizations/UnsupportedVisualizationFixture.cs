@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Utilities;
 using Reveal.Sdk.Dom.Visualizations;
@@ -98,6 +99,33 @@ public class UnsupportedVisualizationFixture
         expected["RowSpan"] = 40;
         var widgets = SavedWidgets(document);
         Assert.True(JToken.DeepEquals(expected, widgets[2]), widgets[2].ToString());
+    }
+
+    [Fact]
+    public void Save_KeepsTheDatesOfAVisualizationThatCantBeRead_AsTheyWereWritten()
+    {
+        var json = JObject.Parse(Dashboard());
+        var map = (JObject)json["Widgets"][0];
+        map["VisualizationSettings"]["From"] = "2024-01-01T10:00:00.000+02:00";
+        map["VisualizationSettings"]["To"] = "2024-12-31T00:00:00.000Z";
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        using var reader = new JsonTextReader(new StringReader(document.ToJsonString())) { DateParseHandling = DateParseHandling.None };
+        var widget = JObject.Load(reader)["Widgets"][0];
+        Assert.True(JToken.DeepEquals(map, widget), widget.ToString());
+    }
+
+    [Fact]
+    public void Save_LeavesOutATitleSetToNull_OfAVisualizationThatCantBeRead()
+    {
+        var document = RdashDocument.LoadFromJson(Dashboard());
+
+        document.Visualizations[0].Title = null;
+        document.Visualizations[0].Description = null;
+
+        Assert.Null(SavedWidgets(document)[0]["Title"]);
+        Assert.Null(SavedWidgets(document)[0]["Description"]);
     }
 
     [Fact]

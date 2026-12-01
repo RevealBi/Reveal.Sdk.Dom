@@ -35,25 +35,25 @@ namespace Reveal.Sdk.Dom.Visualizations
         public string Id
         {
             get => Json.Value<string>("Id");
-            set => Json["Id"] = value;
+            set => SetString("Id", value);
         }
 
         public string Title
         {
             get => Json.Value<string>("Title");
-            set => Json["Title"] = value;
+            set => SetString("Title", value);
         }
 
         public string Description
         {
             get => Json.Value<string>("Description");
-            set => Json["Description"] = value;
+            set => SetString("Description", value);
         }
 
         public string BackgroundColor
         {
             get => Json.Value<string>("CustomBackgroundColor");
-            set => Json["CustomBackgroundColor"] = value;
+            set => SetString("CustomBackgroundColor", value);
         }
 
         public bool IsTitleVisible
@@ -72,6 +72,15 @@ namespace Reveal.Sdk.Dom.Visualizations
         {
             get => Json.Value<int?>("RowSpan") ?? 0;
             set => Json["RowSpan"] = value;
+        }
+
+        // Leaves out a null value, as the other visualizations do when saved.
+        void SetString(string name, string value)
+        {
+            if (value == null)
+                Json.Remove(name);
+            else
+                Json[name] = value;
         }
 
         public ChartType ChartType => ChartType.Unknown;
