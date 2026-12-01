@@ -105,6 +105,32 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
         }
 
         [Fact]
+        public void Validate_AddsDataSources_FromResourceVisualization()
+        {
+            // Arrange
+            var assetDataSource = new DataSource { Provider = DataSourceProvider.Asset };
+            var webDataSource = new DataSource { Provider = DataSourceProvider.WebService };
+            var dataSourceItem = new DataSourceItem("Logo", assetDataSource)
+            {
+                HasTabularData = false,
+                HasAsset = true,
+                ResourceItemDataSource = webDataSource,
+                ResourceItem = new DataSourceItem { DataSourceId = webDataSource.Id },
+            };
+
+            var document = new RdashDocument();
+            document.Visualizations.Add(new ImageVisualization("Logo", dataSourceItem));
+
+            // Act
+            RdashDocumentValidator.Validate(document);
+
+            // Assert
+            Assert.Equal(2, document.DataSources.Count);
+            Assert.Contains(assetDataSource, document.DataSources);
+            Assert.Contains(webDataSource, document.DataSources);
+        }
+
+        [Fact]
         public void Validate_AddsDataSource_ForXmlaVisualization()
         {
             var dataSource = new MicrosoftAnalysisServicesDataSource { Id = "ssas" };
@@ -313,6 +339,25 @@ namespace Reveal.Sdk.Dom.Tests.Core.Utilities
 
             // Act & Assert
             Assert.Throws<Exception>(() => RdashDocumentValidator.Validate(document));
+        }
+
+        [Fact]
+        public void Validate_ThrowsException_WhenResourceVisualizationHasNoDataSourceItem()
+        {
+            // Arrange
+            var viz = new ImageVisualization("TEST", null)
+            {
+                Title = "Test Visualization",
+                DataDefinition = new ResourceDataDefinition()
+            };
+            var document = new RdashDocument("Test");
+            document.Visualizations.Add(viz);
+
+            // Act
+            var exception = Assert.Throws<Exception>(() => RdashDocumentValidator.Validate(document));
+
+            // Assert
+            Assert.Equal("DataSourceItem for visualization Test Visualization is null.", exception.Message);
         }
 
         [Fact]
