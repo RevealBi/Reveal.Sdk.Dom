@@ -7,7 +7,9 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Variables;
-using Reveal.Sdk.Dom.Core.Serialization.Converters;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
+using System.Linq;
 using System;
 using Reveal.Sdk.Dom.Core;
 using System.IO;
@@ -53,10 +55,38 @@ namespace Reveal.Sdk.Dom
 
         /// <summary>
         /// Gets or sets the name of the theme the dashboard will apply to all visualizations.
+        /// A loaded dashboard whose theme name isn't one of these themes reads as <see cref="Theme.Mountain"/>, the theme Reveal shows for it, and keeps that name when saved until this property is set.
         /// </summary>
+        [JsonIgnore]
+        public Theme Theme
+        {
+            get => _theme;
+            set
+            {
+                _theme = value;
+                _unknownThemeName = null;
+            }
+        }
+
+        private Theme _theme = Theme.Mountain;
+        private string _unknownThemeName;
+        private static readonly JsonSerializer _themeSerializer = JsonSerializer.Create(new JsonSerializerSettings { Converters = { new StringEnumConverter() } });
+
         [JsonProperty("ThemeName")]
-        [JsonConverter(typeof(ThemeConverter))]
-        public Theme Theme { get; set; } = Theme.Mountain;
+        internal string ThemeName
+        {
+            get => _unknownThemeName ?? JToken.FromObject(_theme, _themeSerializer).Value<string>();
+            set
+            {
+                // Reveal looks a theme name up exactly: it shows any other name as Mountain and saves it unchanged.
+                var theme = Enum.GetValues(typeof(Theme)).Cast<Theme>()
+                    .Where(t => JToken.FromObject(t, _themeSerializer).Value<string>() == value)
+                    .Select(t => (Theme?)t)
+                    .FirstOrDefault();
+                Theme = theme ?? Theme.Mountain;
+                _unknownThemeName = theme == null ? value : null;
+            }
+        }
 
         /// <summary>
         /// Gets the name of the API that created the .rdash file.

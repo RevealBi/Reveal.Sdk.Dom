@@ -332,7 +332,7 @@ namespace Reveal.Sdk.Dom.Tests
         [InlineData("Coral Reef")]
         [InlineData("Hot Air Balloon")]
         [InlineData("Default Theme")]
-        public void RdashDocument_LoadFromJson_WithUnknownThemeName_ShouldLoadAsMountain(string themeName)
+        public void RdashDocument_LoadFromJson_WithUnknownThemeName_ShouldLoadAsMountainAndKeepTheName(string themeName)
         {
             var json = JObject.Parse(new RdashDocument("Themed") { Theme = Theme.Ocean }.ToJsonString());
             json["ThemeName"] = themeName;
@@ -341,7 +341,19 @@ namespace Reveal.Sdk.Dom.Tests
 
             Assert.Equal("Themed", document.Title);
             Assert.Equal(Theme.Mountain, document.Theme);
-            Assert.Equal("rvDashboardMountainTheme", (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+            Assert.Equal(themeName, (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
+        [Fact]
+        public void RdashDocument_Theme_WhenSetAfterLoadingAnUnknownThemeName_ShouldReplaceIt()
+        {
+            var json = JObject.Parse(new RdashDocument("Themed").ToJsonString());
+            json["ThemeName"] = "Coral Reef";
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            document.Theme = Theme.Ocean;
+
+            Assert.Equal("rvDashboardOceanTheme", (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
         }
 
         [Theory]
