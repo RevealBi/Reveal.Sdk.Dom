@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
@@ -71,6 +72,30 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
 
             // Assert
             Assert.Equal(expectedJObject, actualJObject);
+        }
+        [Fact]
+        public void LoadFromJson_WeekRowAsRevealSavesIt_LoadsWeekAndSavesItBack()
+        {
+            // Arrange: the shape Reveal saves (weekLinking_parent.rdash): document format 6, a pivot spec in format 1 with one Week row.
+            var item = new DataSourceItemFactory().Create(DataSourceType.REST, "", "")
+                .SetFields(new List<IField> { new DateTimeField("OrderDate"), new NumberField("OrderID") });
+            var document = RdashDocument.LoadFromJson("{}");
+            document.Visualizations.Add(new PivotVisualization(item).SetRow(new DateDataField("OrderDate")).SetValue("OrderID"));
+            var json = JObject.Parse(document.ToJsonString());
+            var spec = json["Widgets"][0]["VisualizationDataSpec"];
+            spec["FormatVersion"] = 1;
+            spec["Rows"][0]["SummarizationField"]["DateAggregationType"] = "Week";
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            var saved = JObject.Parse(loaded.ToJsonString());
+
+            // Assert
+            var row = Assert.IsType<DateDataField>(Assert.Single(Assert.IsType<PivotVisualization>(Assert.Single(loaded.Visualizations)).Rows).DataField);
+            Assert.Equal(DateAggregationType.Week, row.AggregationType);
+            var savedSpec = saved["Widgets"][0]["VisualizationDataSpec"];
+            Assert.Equal(1, (int)savedSpec["FormatVersion"]);
+            Assert.Equal("Week", (string)Assert.Single(savedSpec["Rows"])["SummarizationField"]["DateAggregationType"]);
         }
     }
 }
