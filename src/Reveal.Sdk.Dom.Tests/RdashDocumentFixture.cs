@@ -370,6 +370,34 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_LoadFromJson_WithByteOrderMark_ShouldLoadDocument()
+        {
+            var json = "\uFEFF" + new RdashDocument("With BOM").ToJsonString();
+
+            var document = RdashDocument.LoadFromJson(json);
+
+            Assert.Equal("With BOM", document.Title);
+        }
+
+        [Fact]
+        public void RdashDocument_Load_WithByteOrderMark_ShouldLoadDocument()
+        {
+            var stream = new MemoryStream();
+            using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                using (var writer = new StreamWriter(zipArchive.CreateEntry("Dashboard.json").Open(), new System.Text.UTF8Encoding(true)))
+                {
+                    writer.Write(new RdashDocument("With BOM").ToJsonString());
+                }
+            }
+            stream.Position = 0;
+
+            var document = RdashDocument.Load(stream);
+
+            Assert.Equal("With BOM", document.Title);
+        }
+
+        [Fact]
         public void RdashDocument_Save_ShouldSaveDocumentToFile()
         {
             var filePath = Path.Combine(Path.GetTempPath(), $"{Path.GetTempFileName()}.rdash");
