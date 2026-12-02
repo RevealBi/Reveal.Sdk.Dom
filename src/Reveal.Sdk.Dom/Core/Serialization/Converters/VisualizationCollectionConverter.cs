@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using System;
-using System.IO;
+using System.Diagnostics;
 using Reveal.Sdk.Dom.Visualizations;
 
 namespace Reveal.Sdk.Dom.Core.Serialization.Converters
@@ -28,7 +28,8 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
             return collection;
         }
 
-        // Keeps date strings as they were written, so a visualization the library can't read is saved with them unchanged.
+        // Keeps date strings as they were written, so a visualization the library can't read is saved with them unchanged,
+        // also when the reader parses dates (loading a document already doesn't).
         static JToken LoadAsWritten(JsonReader reader)
         {
             var dateParseHandling = reader.DateParseHandling;
@@ -48,15 +49,13 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
         {
             try
             {
-                // Read from the text, so date strings become dates as they do in the rest of the document.
-                using (var reader = new JsonTextReader(new StringReader(token.ToString(Formatting.None))))
-                {
-                    return JsonSerializer.CreateDefault().Deserialize<IVisualization>(reader);
-                }
+                return token.ToObject<IVisualization>();
             }
             catch (Exception e) when (token is JObject json)
             {
-                return new UnsupportedVisualization((JObject)json.DeepClone(), e.Message);
+                var unsupported = new UnsupportedVisualization((JObject)json.DeepClone(), e.Message);
+                Trace.WriteLine($"Warning: Visualization \"{unsupported.Title}\" ({unsupported.Id}) is kept as it was read, because the library can't read it: {unsupported.Reason}", "warn");
+                return unsupported;
             }
         }
     }

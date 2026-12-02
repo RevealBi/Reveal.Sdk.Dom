@@ -6,9 +6,10 @@
         Semester,
         Quarter,
         Month,
-        Week,
         Day,
         Hour,
-        Minute
+        Minute,
+        // Last, so the values of the others don't change.
+        Week
     }
 }

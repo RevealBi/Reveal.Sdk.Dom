@@ -140,6 +140,7 @@ public class UnsupportedVisualizationFixture
     [Fact]
     public void Import_LeavesOutAVisualizationThatCantBeRead_WithAWarningThatNamesIt()
     {
+        var source = RdashDocument.LoadFromJson(Dashboard());
         var warnings = new StringWriter();
         var listener = new TextWriterTraceListener(warnings);
         Trace.Listeners.Add(listener);
@@ -147,7 +148,7 @@ public class UnsupportedVisualizationFixture
         {
             var target = new RdashDocument("Target");
 
-            target.Import(RdashDocument.LoadFromJson(Dashboard()));
+            target.Import(source);
 
             Trace.Flush();
             Assert.Equal(new[] { "Notes" }, target.Visualizations.Select(v => v.Title));
@@ -158,5 +159,59 @@ public class UnsupportedVisualizationFixture
         {
             Trace.Listeners.Remove(listener);
         }
+    }
+
+    [Fact]
+    public void Load_WarnsOfEachVisualizationThatCantBeRead()
+    {
+        var warnings = new StringWriter();
+        var listener = new TextWriterTraceListener(warnings);
+        Trace.Listeners.Add(listener);
+        try
+        {
+            RdashDocument.LoadFromJson(Dashboard());
+
+            Trace.Flush();
+            Assert.Contains("Sales by Region", warnings.ToString());
+            Assert.Contains("Logo", warnings.ToString());
+            Assert.DoesNotContain("Notes", warnings.ToString());
+        }
+        finally
+        {
+            Trace.Listeners.Remove(listener);
+        }
+    }
+
+    [Fact]
+    public void Load_SaysAVisualizationHasNoSettings()
+    {
+        var json = JObject.Parse(Dashboard());
+        ((JObject)json["Widgets"][0]).Remove("VisualizationSettings");
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var map = Assert.IsType<UnsupportedVisualization>(document.Visualizations[0]);
+        Assert.Contains("VisualizationSettings", map.Reason);
+    }
+
+    [Fact]
+    public void Save_DoesntUpdateTheDataOfAVisualizationThatCantBeRead()
+    {
+        // Data that saving a visualization the library reads would bring up to date: a date filter without settings,
+        // and a format 0 spec whose date label gets its levels written out.
+        var json = JObject.Parse(Dashboard());
+        var map = (JObject)json["Widgets"][0];
+        map["DataSpec"]["Fields"] = JArray.Parse("""
+            [ { "FieldName": "Date", "FieldType": "Date", "Filter": { "_type": "DateTimeFilterType", "DateFiscalYearStartMonth": 4 } } ]
+            """);
+        map["VisualizationDataSpec"] = JObject.Parse("""
+            { "_type": "SomeFutureVisualizationDataSpecType", "FormatVersion": 0,
+              "Rows": [ { "SummarizationField": { "_type": "SummarizationDateFieldType", "FieldName": "Date", "DateAggregationType": "Year" } } ] }
+            """);
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var widget = SavedWidgets(document)[0];
+        Assert.True(JToken.DeepEquals(map, widget), widget.ToString());
     }
 }

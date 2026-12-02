@@ -32,42 +32,63 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// </summary>
         public string Reason { get; }
 
+        /// <summary>
+        /// Gets or sets the visualization's ID.
+        /// </summary>
         public string Id
         {
             get => Json.Value<string>("Id");
             set => SetString("Id", value);
         }
 
+        /// <summary>
+        /// Gets or sets the visualization's title.
+        /// </summary>
         public string Title
         {
             get => Json.Value<string>("Title");
             set => SetString("Title", value);
         }
 
+        /// <summary>
+        /// Gets or sets the visualization's description.
+        /// </summary>
         public string Description
         {
             get => Json.Value<string>("Description");
             set => SetString("Description", value);
         }
 
+        /// <summary>
+        /// Gets or sets the visualization's background color.
+        /// </summary>
         public string BackgroundColor
         {
             get => Json.Value<string>("CustomBackgroundColor");
             set => SetString("CustomBackgroundColor", value);
         }
 
+        /// <summary>
+        /// Gets or sets whether the visualization's title is shown.
+        /// </summary>
         public bool IsTitleVisible
         {
             get => Json.Value<bool?>("IsTitleVisible") ?? true;
             set => Json["IsTitleVisible"] = value;
         }
 
+        /// <summary>
+        /// Gets or sets the number of columns the visualization spans in the dashboard.
+        /// </summary>
         public int ColumnSpan
         {
             get => Json.Value<int?>("ColumnSpan") ?? 0;
             set => Json["ColumnSpan"] = value;
         }
 
+        /// <summary>
+        /// Gets or sets the number of rows the visualization spans in the dashboard.
+        /// </summary>
         public int RowSpan
         {
             get => Json.Value<int?>("RowSpan") ?? 0;
@@ -83,6 +104,9 @@ namespace Reveal.Sdk.Dom.Visualizations
                 Json[name] = value;
         }
 
+        /// <summary>
+        /// Always <see cref="ChartType.Unknown"/>: the library doesn't know the kind of visualization.
+        /// </summary>
         public ChartType ChartType => ChartType.Unknown;
 
         /// <summary>

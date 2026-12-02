@@ -115,7 +115,7 @@ namespace Reveal.Sdk.Dom
         /// </summary>
         public bool UseAutoLayout { get; set; } = true;
 
-        // Any JSON, as Reveal writes a string but a hand-edited dashboard may have something else.
+        // Any JSON: Reveal writes a string now, but Reveal Desktop 1.2 wrote an array, and Reveal reads any value as text.
         [JsonProperty]
         internal JToken Tags { get; set; }
 

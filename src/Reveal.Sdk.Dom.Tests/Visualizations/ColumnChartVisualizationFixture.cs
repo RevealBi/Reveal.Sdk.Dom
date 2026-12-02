@@ -385,6 +385,24 @@ public class ColumnChartVisualizationFixture
         Assert.Equal("Amount", chart.Values.Single().DataField.FieldName);
         var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
         Assert.Equal("PivotVisualizationDataSpecType", saved["_type"].Value<string>());
+        Assert.True(JToken.DeepEquals(new JArray(), saved["Columns"]));
+        Assert.True(saved["ShowGrandTotals"].Value<bool>());
+    }
+
+    [Fact]
+    public void Load_KeepsTheColumnsOfAChartSavedWithAPivotSpec()
+    {
+        var json = JObject.Parse(SalesChartDashboard("Region"));
+        var spec = (JObject)json["Widgets"][0]["VisualizationDataSpec"];
+        spec["_type"] = "PivotVisualizationDataSpecType";
+        spec["Columns"] = new JArray(spec["Rows"][0].DeepClone());
+        spec["Rows"] = new JArray();
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
+        Assert.True(JToken.DeepEquals(spec["Columns"], saved["Columns"]), saved.ToString());
+        Assert.Null(saved["ShowGrandTotals"]);
     }
 
     [Fact]

@@ -44,10 +44,11 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
                 using (var jsonStream = jsonEntry.Open())
                 {
-                    // Drops a byte order mark, which the JSON reader rejects.
-                    using (var reader = new StreamReader(jsonStream, Encoding.UTF8))
+                    using (var reader = new StreamReader(jsonStream)) //todo: revist this and simplify
                     {
-                        json = reader.ReadToEnd();
+                        var memoryStream = new MemoryStream();
+                        jsonStream.CopyTo(memoryStream);
+                        json = Encoding.UTF8.GetString(memoryStream.ToArray());
                     }
                 }
             }
@@ -88,7 +89,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization
                 using (var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None })
                 {
                     var wireDocument = JObject.Load(reader);
-                    ModernDocumentWriter.Prepare(wireDocument);
+                    ModernDocumentWriter.Prepare(wireDocument, document);
                     return wireDocument.ToString(Formatting.Indented);
                 }
             }
