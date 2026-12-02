@@ -1,5 +1,6 @@
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Visualizations;
 using Reveal.Sdk.Dom.Visualizations.Settings;
 using Xunit;
 
@@ -16,6 +17,8 @@ public class AssetVisualizationSettingsFixture
         // Assert
         Assert.Equal(SchemaTypeNames.AssetVisualizationSettingsType, settings.SchemaTypeName);
         Assert.Equal(VisualizationTypes.IMAGE, settings.VisualizationType);
+        Assert.Equal(ContentMode.AspectFit, settings.ContentMode);
+        Assert.False(settings.ZoomEnabled);
     }
 
     [Fact]
@@ -26,11 +29,17 @@ public class AssetVisualizationSettingsFixture
             """
             {
               "_type": "AssetVisualizationSettingsType",
-              "VisualizationType": "IMAGE"
+              "VisualizationType": "IMAGE",
+              "ContentMode": "FullSize",
+              "ZoomEnabled": true
             }
             """;
 
-        var settings = new AssetVisualizationSettings();
+        var settings = new AssetVisualizationSettings
+        {
+            ContentMode = ContentMode.FullSize,
+            ZoomEnabled = true
+        };
 
         // Act
         var actualJson = settings.ToJsonString();

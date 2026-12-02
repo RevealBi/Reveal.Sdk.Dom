@@ -145,6 +145,10 @@ namespace Reveal.Sdk.Dom.Visualizations
                 {
                     DataDefinition = new TabularDataDefinition();
                 }
+                else if (dataSourceItem.HasAsset)
+                {
+                    DataDefinition = new ResourceDataDefinition();
+                }
                 else
                 {
                     DataDefinition = new XmlaDataDefinition();

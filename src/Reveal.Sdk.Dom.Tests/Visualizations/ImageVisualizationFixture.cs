@@ -81,6 +81,8 @@ public class ImageVisualizationFixture
               "RowSpan" : 0,
               "VisualizationSettings" : {
                 "_type" : "AssetVisualizationSettingsType",
+                "ContentMode" : "AspectFit",
+                "ZoomEnabled" : false,
                 "VisualizationType" : "IMAGE"
               },
               "DataSpec" : {
@@ -115,6 +117,7 @@ public class ImageVisualizationFixture
                 "QuickFilters" : [ ],
                 "AdditionalTables" : [ ],
                 "ServiceAdditionalTables" : [ ],
+                "FieldListSorting" : "Asc",
                 "DataSourceItem" : {
                   "_type" : "DataSourceItemType",
                   "Id" : "080cc17d-4a0a-4837-aa3f-ef2571ea443a",
@@ -200,5 +203,29 @@ public class ImageVisualizationFixture
 
         // Assert
         Assert.Equal(expectedNormalized.Trim(), actualNormalized.Trim());
+    }
+
+    [Fact]
+    public void LoadFromJson_KeepsContentModeAndZoom_WhenImageHasThem()
+    {
+        // Arrange
+        var source = new DataSourceItemFactory().Create(DataSourceType.REST, "", "")
+            .SetFields(new List<IField> { new TextField("Url") });
+        var document = new RdashDocument();
+        document.Visualizations.Add(new ImageVisualization(source).SetUrl("Url"));
+        var json = JObject.Parse(document.ToJsonString());
+        json["Widgets"][0]["VisualizationSettings"]["ContentMode"] = "AspectFill";
+        json["Widgets"][0]["VisualizationSettings"]["ZoomEnabled"] = true;
+
+        // Act
+        var loaded = RdashDocument.LoadFromJson(json.ToString());
+        var saved = JObject.Parse(loaded.ToJsonString());
+
+        // Assert
+        var settings = Assert.IsType<ImageVisualization>(Assert.Single(loaded.Visualizations)).Settings;
+        Assert.Equal(ContentMode.AspectFill, settings.ContentMode);
+        Assert.True(settings.ZoomEnabled);
+        Assert.Equal("AspectFill", (string)saved["Widgets"][0]["VisualizationSettings"]["ContentMode"]);
+        Assert.True((bool)saved["Widgets"][0]["VisualizationSettings"]["ZoomEnabled"]);
     }
 }

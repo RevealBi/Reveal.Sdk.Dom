@@ -54,6 +54,8 @@ public class AreaChartVisualizationSettingsFixture
               "AxisTitlesMode" : "None",
               "GridLinesMode" : "None",
               "ShowLegends" : true,
+              "LegendLocation" : null,
+              "LegendHorizontalAlignment" : null,
               "BrushOffsetIndex" : null,
               "ChartType" : "Area",
               "VisualizationType" : "CHART"
