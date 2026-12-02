@@ -87,6 +87,26 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
+        public void Constructor_UseResourceDataDefinition_WhenDataSourceItemIsAsset()
+        {
+            // Arrange
+            var dataSource = new DataSource();
+            var dataSourceItem = new DataSourceItem
+            {
+                DataSource = dataSource,
+                HasTabularData = false,
+                HasAsset = true,
+            };
+
+            // Act
+            var visualization = new Mock<Visualization>("testTitle", dataSourceItem) { CallBase = true }.Object;
+
+            // Assert
+            Assert.IsType<ResourceDataDefinition>(visualization.DataDefinition);
+            Assert.Same(dataSourceItem, visualization.DataDefinition.DataSourceItem);
+        }
+
+        [Fact]
         public void Id_IsUnique_WhenConstructed()
         {
             // Arrange
@@ -422,6 +442,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
                     "QuickFilters": [],
                     "AdditionalTables": [],
                     "ServiceAdditionalTables": [],
+                    "FieldListSorting": "Asc",
                     "DataSourceItem": {
                       "_type": "DataSourceItemType",
                       "Id": "DatasourceItemId",
@@ -449,6 +470,66 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
             // Assert
             Assert.Equal(expectedJson.ToString(), outputJson);
 
+        }
+
+        [Theory]
+        [InlineData("Asc")]
+        [InlineData("Desc")]
+        [InlineData("None")]
+        public void LoadFromJson_KeepsFieldListSorting_WhenWidgetHasIt(string fieldListSorting)
+        {
+            // Arrange: the field list order the Reveal editor saves with a widget
+            var json = DocumentWithCityGrid();
+            json["Widgets"][0]["DataSpec"]["FieldListSorting"] = fieldListSorting;
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            var saved = JObject.Parse(loaded.ToJsonString());
+
+            // Assert
+            Assert.Equal(fieldListSorting, ((TabularDataDefinition)loaded.Visualizations[0].DataDefinition).FieldListSorting.ToString());
+            Assert.Equal(fieldListSorting, (string)saved["Widgets"][0]["DataSpec"]["FieldListSorting"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_ReadsMissingFieldListSortingAsNone_LikeReveal()
+        {
+            // Arrange
+            var json = DocumentWithCityGrid();
+            ((JObject)json["Widgets"][0]["DataSpec"]).Remove("FieldListSorting");
+
+            // Act
+            var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+            // Assert
+            Assert.Equal("None", (string)saved["Widgets"][0]["DataSpec"]["FieldListSorting"]);
+        }
+
+        [Theory]
+        [InlineData("null")]
+        [InlineData("\"Foo\"")]
+        [InlineData("\"asc\"")]
+        [InlineData("1")]
+        [InlineData("{}")]
+        public void LoadFromJson_ReadsUnknownFieldListSortingAsNone_LikeReveal(string fieldListSorting)
+        {
+            // Arrange
+            var json = DocumentWithCityGrid();
+            json["Widgets"][0]["DataSpec"]["FieldListSorting"] = JToken.Parse(fieldListSorting);
+
+            // Act
+            var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+            // Assert
+            Assert.Equal("None", (string)saved["Widgets"][0]["DataSpec"]["FieldListSorting"]);
+        }
+
+        private static JObject DocumentWithCityGrid()
+        {
+            var source = new DataSourceItemFactory().Create(DataSourceType.REST, "", "").SetFields(new List<IField> { new TextField("City"), new NumberField("Sales") });
+            var document = new RdashDocument();
+            document.Visualizations.Add(new GridVisualization(source).SetColumns("City", "Sales"));
+            return JObject.Parse(document.ToJsonString());
         }
 
         private class ConcreteVisualization : Visualization

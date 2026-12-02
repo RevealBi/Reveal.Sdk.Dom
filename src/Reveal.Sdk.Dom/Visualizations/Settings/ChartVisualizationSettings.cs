@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace Reveal.Sdk.Dom.Visualizations.Settings
 {
@@ -11,6 +12,20 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         /// </summary>
         [JsonProperty("ShowLegends")]
         public bool ShowLegend { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets whether the legend is above or below the chart. When not set, Reveal puts it above.
+        /// </summary>
+        [JsonProperty("LegendLocation")]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public LegendLocation? LegendLocation { get; set; }
+
+        /// <summary>
+        /// Gets or sets how the legend items are aligned. When not set, Reveal aligns them left.
+        /// </summary>
+        [JsonProperty("LegendHorizontalAlignment")]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public LegendAlignment? LegendAlignment { get; set; }
 
         /// <summary>
         /// Gets or sets the color index for the visualization's starting color. A zero-based index is used to set colors instead of a color name.

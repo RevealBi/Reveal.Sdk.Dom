@@ -11,5 +11,16 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
             SchemaTypeName = SchemaTypeNames.AssetVisualizationSettingsType;
             VisualizationType = VisualizationTypes.IMAGE;
         }
+
+        /// <summary>
+        /// Gets or sets how the image is sized to fit the visualization.
+        /// </summary>
+        [JsonConverter(typeof(StringEnumConverter))]
+        public ContentMode ContentMode { get; set; } = ContentMode.AspectFit;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the image can be zoomed.
+        /// </summary>
+        public bool ZoomEnabled { get; set; }
     }
 }

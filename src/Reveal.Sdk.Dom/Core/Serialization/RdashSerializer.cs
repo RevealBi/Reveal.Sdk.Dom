@@ -57,7 +57,15 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
         internal static RdashDocument Deserialize(string json)
         {
-            var document = JsonConvert.DeserializeObject<RdashDocument>(json);
+            // Editors may save Dashboard.json with a UTF-8 byte-order mark, which the JSON reader rejects.
+            if (json != null && json.StartsWith("\uFEFF", System.StringComparison.Ordinal))
+                json = json.Substring(1);
+
+            // Loading must not reinterpret date-looking string values as timestamps either.
+            var document = JsonConvert.DeserializeObject<RdashDocument>(json, new JsonSerializerSettings
+            {
+                DateParseHandling = DateParseHandling.None
+            });
             LoadedDataSourceTypes.Apply(document);
             return document;
         }
