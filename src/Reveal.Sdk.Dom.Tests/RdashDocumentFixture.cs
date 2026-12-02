@@ -328,30 +328,6 @@ namespace Reveal.Sdk.Dom.Tests
             // Add more assertions based on the expected content of the loaded document
         }
 
-        [Theory]
-        [InlineData("Coral Reef")]
-        [InlineData("Hot Air Balloon")]
-        [InlineData("Default Theme")]
-        public void RdashDocument_LoadFromJson_KeepsAThemeNameItDoesntKnow(string themeName)
-        {
-            var document = RdashDocument.LoadFromJson($$"""{ "Title": "Sales", "ThemeName": "{{themeName}}" }""");
-
-            Assert.Equal("Sales", document.Title);
-            Assert.Equal(Theme.Mountain, document.Theme);
-            Assert.Equal(themeName, JObject.Parse(document.ToJsonString())["ThemeName"].Value<string>());
-        }
-
-        [Fact]
-        public void RdashDocument_Theme_ReplacesAThemeNameItDoesntKnow()
-        {
-            var document = RdashDocument.LoadFromJson("""{ "Title": "Sales", "ThemeName": "Coral Reef" }""");
-
-            document.Theme = Theme.Ocean;
-
-            Assert.Equal(Theme.Ocean, document.Theme);
-            Assert.Equal("rvDashboardOceanTheme", JObject.Parse(document.ToJsonString())["ThemeName"].Value<string>());
-        }
-
         [Fact]
         public void RdashDocument_LoadFromJson_KeepsTagsThatArentAString()
         {

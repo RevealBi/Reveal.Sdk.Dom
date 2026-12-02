@@ -54,39 +54,10 @@ namespace Reveal.Sdk.Dom
 
         /// <summary>
         /// Gets or sets the name of the theme the dashboard will apply to all visualizations.
-        /// A loaded dashboard whose theme is not a <see cref="Dom.Theme"/> keeps its theme name when saved, until this property is set.
         /// </summary>
-        [JsonIgnore]
-        public Theme Theme
-        {
-            get => _theme;
-            set
-            {
-                _theme = value;
-                _unknownThemeName = null;
-            }
-        }
-
-        private Theme _theme = Theme.Mountain;
-        private string _unknownThemeName;
-        private static readonly JsonSerializer _themeSerializer = JsonSerializer.Create(new JsonSerializerSettings { Converters = { new StringEnumConverter() } });
-
         [JsonProperty("ThemeName")]
-        internal string ThemeName
-        {
-            get => _unknownThemeName ?? JToken.FromObject(_theme, _themeSerializer).Value<string>();
-            set
-            {
-                try
-                {
-                    Theme = new JValue(value).ToObject<Theme>(_themeSerializer);
-                }
-                catch (JsonSerializationException)
-                {
-                    _unknownThemeName = value;
-                }
-            }
-        }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public Theme Theme { get; set; } = Theme.Mountain;
 
         /// <summary>
         /// Gets the name of the API that created the .rdash file.
