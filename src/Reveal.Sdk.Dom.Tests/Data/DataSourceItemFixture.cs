@@ -348,12 +348,17 @@ namespace Reveal.Sdk.Dom.Tests.Data
         [Theory]
         [InlineData("FieldName", "[FieldName]")]
         [InlineData("[FieldName]", "[FieldName]")]
+        [InlineData("dim.CustKey", "[dim.CustKey]")]
+        [InlineData("[dim.CustKey]", "[dim.CustKey]")]
         [InlineData("A.FieldName", "A.[FieldName]")]
         [InlineData("A.[FieldName]", "A.[FieldName]")]
-        public void ValidateLeftJoinFieldName_ReturnsFieldName_WithLeftFieldName(string fieldName, string expected)
+        [InlineData("A.dim.CustKey", "A.[dim.CustKey]")]
+        [InlineData("A.[dim.CustKey]", "A.[dim.CustKey]")]
+        public void Join_FormatsLeftFieldName_WithLeftFieldName(string fieldName, string expected)
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "FieldName", "FieldName", new DataSourceItem());
             var joinConditions = new List<JoinCondition> { new JoinCondition(fieldName, "") };
             var dataSourceItemToJoin = new DataSourceItem();
 
@@ -361,16 +366,21 @@ namespace Reveal.Sdk.Dom.Tests.Data
             dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
 
             // Assert
-            Assert.Equal(expected, dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+            Assert.Equal(expected, dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
         }
 
         [Theory]
-        [InlineData("FieldName")]
-        [InlineData("[FieldName]")]
-        [InlineData("Alias.FieldName")]
-        [InlineData("Alias.[FieldName]")]
-        [InlineData("[Alias.FieldName]")]
-        public void ValidateRightFieldName_ReturnsFieldName_WithValidRightFieldName(string fieldName)
+        [InlineData("FieldName", "Alias.[FieldName]")]
+        [InlineData("[FieldName]", "Alias.[FieldName]")]
+        [InlineData("Alias.FieldName", "Alias.[FieldName]")]
+        [InlineData("Alias.[FieldName]", "Alias.[FieldName]")]
+        [InlineData("[Alias.FieldName]", "Alias.[Alias.FieldName]")]
+        [InlineData("FieldName.Alias", "Alias.[FieldName.Alias]")]
+        [InlineData("[FieldName.Alias]", "Alias.[FieldName.Alias]")]
+        [InlineData("Alias.FieldName.FieldName1", "Alias.[FieldName.FieldName1]")]
+        [InlineData("[dim.CustKey]", "Alias.[dim.CustKey]")]
+        [InlineData("Alias.[dim.CustKey]", "Alias.[dim.CustKey]")]
+        public void Join_FormatsRightFieldName_WithRightFieldName(string fieldName, string expected)
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
@@ -381,26 +391,24 @@ namespace Reveal.Sdk.Dom.Tests.Data
             dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
 
             // Assert
-            Assert.Equal("Alias.[FieldName]", dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
+            Assert.Equal(expected, dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
         }
 
-        [Theory]
-        [InlineData("FieldName.Alias")]
-        [InlineData("[FieldName.Alias]")]
-        [InlineData("Alias.FieldName.FieldName1")]
-        public void ValidateRightFieldName_ThrowsException_WithInvalidRightFieldName(string fieldName)
+        [Fact]
+        public void Join_KeepsBracketedFieldNamesWithDots_AsWritten()
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
-            var joinConditions = new List<JoinCondition> { new JoinCondition("", fieldName) };
-            var dataSourceItemToJoin = new DataSourceItem();
+            dataSourceItem.Join("A", new List<JoinCondition> { new JoinCondition("[dim.CustKey]", "[dim.CustKey]") }, new DataSourceItem());
 
             // Act
-            Action act = () => dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
-            ArgumentException exception = Assert.Throws<ArgumentException>(act);
+            dataSourceItem.Join("B", new List<JoinCondition> { new JoinCondition("A.[dim.CustKey]", "[dim.CustKey]") }, new DataSourceItem());
 
             // Assert
-            Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
+            Assert.Equal("[dim.CustKey]", dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+            Assert.Equal("A.[dim.CustKey]", dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
+            Assert.Equal("A.[dim.CustKey]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+            Assert.Equal("B.[dim.CustKey]", dataSourceItem.JoinTables[1].JoinConditions[0].RightFieldName);
         }
 
         [Theory]

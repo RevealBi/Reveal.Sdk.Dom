@@ -187,8 +187,8 @@ namespace Reveal.Sdk.Dom.Data
             var additionalTable = new JoinTable(alias, dataSourceItem);
             foreach (var join in joins)
             {
-                var formattedLeftFieldName = ValidateLeftJoinFieldName(join.LeftFieldName);
-                var formattedRightFieldName = ValidateRightFieldName(join.RightFieldName, alias);
+                var formattedLeftFieldName = FormatLeftJoinFieldName(join.LeftFieldName);
+                var formattedRightFieldName = FormatRightJoinFieldName(join.RightFieldName, alias);
 
                 var joinCondition = new JoinCondition()
                 {
@@ -208,65 +208,42 @@ namespace Reveal.Sdk.Dom.Data
             JoinTables.Add(additionalTable);
         }
 
-        private string ValidateLeftJoinFieldName(string fieldName)
+        // "[name]" and "alias.[name]" are kept as written, whatever dots the name has. A name that starts with the alias of a
+        // table joined before ("alias.name") is that table's field; any other name is a field of this item.
+        private string FormatLeftJoinFieldName(string fieldName)
         {
-            // Check if the field name is already enclosed in brackets
-            if (fieldName.StartsWith("[") && fieldName.EndsWith("]"))
-            {
+            if (IsBracketed(fieldName))
                 return fieldName;
+
+            foreach (var joinTable in JoinTables)
+            {
+                var prefix = $"{joinTable.Alias}.";
+                if (fieldName.StartsWith($"{prefix}[") && fieldName.EndsWith("]"))
+                    return fieldName;
+                if (fieldName.StartsWith(prefix))
+                    return $"{prefix}[{fieldName.Substring(prefix.Length)}]";
             }
 
-            // Check if the field name matches the format "A.[FieldName]"
-            var parts = fieldName.Split('.');
-            if (parts.Length == 2 && parts[1].StartsWith("[") && parts[1].EndsWith("]"))
-            {
-                return fieldName;
-            }
-
-            // Check if the field name contains a dot
-            if (fieldName.Contains("."))
-            {
-                // Split the field name by dot
-                var formattedFieldName = $"{parts[0]}.[{parts[1]}]";
-                return formattedFieldName;
-            }
-            else
-            {
-                // Return the field name enclosed in brackets
-                return $"[{fieldName}]";
-            }
+            return $"[{fieldName}]";
         }
 
-        private string ValidateRightFieldName(string fieldName, string alias)
+        // The right field always belongs to the joined table: "alias.[name]" is kept as written, "[name]" and "alias.name" become
+        // "alias.[name]", and any other name is the field's whole name, whatever dots it has.
+        private static string FormatRightJoinFieldName(string fieldName, string alias)
         {
-            // Remove any outer brackets for simplicity
-            var trimmedFieldName = fieldName.Trim('[', ']');
-
-            // Split the field name by '.'
-            var parts = trimmedFieldName.Split('.');
-
-            // Check if the field name is already in the format "Alias.[FieldName]"
-            if (fieldName.StartsWith($"{alias}.[") && fieldName.EndsWith("]"))
-            {
+            var prefix = $"{alias}.";
+            if (fieldName.StartsWith($"{prefix}[") && fieldName.EndsWith("]"))
                 return fieldName;
-            }
+            if (IsBracketed(fieldName))
+                return $"{prefix}{fieldName}";
+            if (fieldName.StartsWith(prefix))
+                return $"{prefix}[{fieldName.Substring(prefix.Length)}]";
+            return $"{prefix}[{fieldName}]";
+        }
 
-            // Handle cases where there are two parts
-            if (parts.Length == 2)
-            {
-                // If there are two parts and the first part matches the alias, format correctly
-                if (parts[0] == alias)
-                {
-                    return $"{alias}.[{parts[1]}]";
-                }
-            }
-            // Handle cases where there is only one part (no alias)
-            else if (parts.Length == 1)
-            {
-                return $"{alias}.[{parts[0]}]";
-            }
-
-            throw new ArgumentException($"Invalid right field name format: {fieldName}");
+        private static bool IsBracketed(string fieldName)
+        {
+            return fieldName.StartsWith("[") && fieldName.EndsWith("]");
         }
 
         protected void UpdateResourceItemDataSource(DataSource dataSource)
