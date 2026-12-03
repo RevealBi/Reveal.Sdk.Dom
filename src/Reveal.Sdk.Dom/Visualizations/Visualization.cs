@@ -93,24 +93,29 @@ namespace Reveal.Sdk.Dom.Visualizations
         }
 
         /// <summary>
-        /// Gets the data source item for the visualization.
+        /// Gets the data source item for the visualization, with its data sources resolved from the document.
+        /// The item may be shared with other visualizations, so its fields are left as they are: the visualization's
+        /// own fields are in its <see cref="TabularDataDefinition.Fields"/>.
         /// </summary>
         /// <returns>The <see cref="DataSourceItem"/></returns>
         public DataSourceItem GetDataSourceItem()
         {
             var dataSourceItem = DataDefinition.DataSourceItem;
-            if (DataDefinition is TabularDataDefinition tdd)
-            {
-                // Keeps the item's parameters as they are, which the Fields setter of some items rebuilds.
-                dataSourceItem.SetFieldsWithoutNotification(tdd.Fields.Clone());
-            }
 
             var document = ((IParentDocument)this).Document;
             if (document != null)
             {
-                dataSourceItem.DataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.DataSourceId);
+                // The document holds the data sources only once it's saved, so one it doesn't hold yet stays as it is.
+                var dataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.DataSourceId);
+                if (dataSource != null)
+                    dataSourceItem.DataSource = dataSource;
+
                 if (dataSourceItem.ResourceItem != null)
-                    dataSourceItem.ResourceItemDataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.ResourceItem.DataSourceId);
+                {
+                    var resourceItemDataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.ResourceItem.DataSourceId);
+                    if (resourceItemDataSource != null)
+                        dataSourceItem.ResourceItemDataSource = resourceItemDataSource;
+                }
             }
 
             return dataSourceItem;

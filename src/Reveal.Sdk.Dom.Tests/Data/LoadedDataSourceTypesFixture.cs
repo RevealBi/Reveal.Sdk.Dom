@@ -190,15 +190,31 @@ namespace Reveal.Sdk.Dom.Tests.Data
         [Theory]
         [InlineData("TestRest.rdash")]
         [InlineData("TestWebResource.rdash")]
-        public void GetDataSourceItem_ReturnsLoadedWebServiceItem_WithTheVisualizationFields(string file)
+        public void GetDataSourceItem_ReturnsLoadedWebServiceItem_WithoutChangingTheDocument(string file)
         {
             var loaded = RdashDocument.Load(Path.Combine(Environment.CurrentDirectory, "Dashboards", file));
             var json = loaded.ToJsonString();
             var visualization = loaded.Visualizations[0];
 
-            var item = Assert.IsAssignableFrom<WebServiceDataSourceItem>(visualization.GetDataSourceItem());
-            Assert.Equal(((TabularDataDefinition)visualization.DataDefinition).Fields.Select(f => f.FieldName), FieldNames(item));
+            Assert.IsAssignableFrom<WebServiceDataSourceItem>(visualization.GetDataSourceItem());
             Assert.Equal(json, loaded.ToJsonString());
+        }
+
+        [Fact]
+        public void GetDataSourceItem_KeepsTheLoadedItemFields_SoTheFieldsOfOneVisualizationDontReplaceThem()
+        {
+            var labeled = Field("Date", "Date");
+            labeled["FieldLabel"] = "When";
+            labeled["UserCaption"] = "When";
+            var loaded = RdashDocument.LoadFromJson(CreateDashboard(
+                CreateWidget("a", "orders", "sql", Field("Region", "String"), Field("Total", "Number")),
+                CreateWidget("b", "orders", "sql", labeled)).ToString());
+
+            var item = loaded.Visualizations[1].GetDataSourceItem();
+
+            Assert.Same(ItemOf(loaded, 1), item);
+            Assert.Equal(new[] { "Region", "Total", "Date" }, FieldNames(item));
+            Assert.Equal("Date", item.Fields[2].FieldLabel);
         }
 
         [Fact]
