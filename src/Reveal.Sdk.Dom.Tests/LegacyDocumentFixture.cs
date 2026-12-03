@@ -4,6 +4,9 @@ using Reveal.Sdk.Dom.Filters;
 using System;
 using System.IO;
 using System.Linq;
+using Reveal.Sdk.Dom.Data;
+using Reveal.Sdk.Dom.Visualizations;
+using System.Collections.Generic;
 using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests
@@ -33,6 +36,27 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Equal(id, (string)saved["GlobalFilters"][0]["Id"]);
             Assert.Equal("Today", (string)saved["GlobalFilters"][0]["RuleType"]);
             Assert.False((bool)saved["GlobalFilters"][0]["IncludeToday"]);
+            var reloaded = RdashDocument.LoadFromJson(saved.ToString());
+            Assert.True(JToken.DeepEquals(saved, JObject.Parse(reloaded.ToJsonString())));
+        }
+
+        [Theory]
+        [InlineData(DateAggregationType.Week, 1)]
+        [InlineData(DateAggregationType.Month, 0)]
+        public void LegacyDateHierarchy_StartingWithWeek_IsWrittenAsFormat1(DateAggregationType aggregation, int specFormat)
+        {
+            // Reveal's format 0 migration never ends on a Week row, so Reveal saves such a hierarchy as format 1.
+            var item = new DataSourceItemFactory().Create(DataSourceType.REST, "", "")
+                .SetFields(new List<IField> { new DateTimeField("OrderDate"), new NumberField("Sales") });
+            var document = RdashDocument.LoadFromJson("{}");
+            document.Visualizations.Add(new ColumnChartVisualization(item).SetLabel(new DateDataField("OrderDate") { AggregationType = aggregation }).SetValue("Sales"));
+
+            var saved = JObject.Parse(document.ToJsonString());
+
+            Assert.Equal(6, (int)saved["FormatVersion"]);
+            var spec = saved["Widgets"][0]["VisualizationDataSpec"];
+            Assert.Equal(specFormat, (int)spec["FormatVersion"]);
+            Assert.Equal(aggregation.ToString(), (string)Assert.Single(spec["Rows"])["SummarizationField"]["DateAggregationType"]);
             var reloaded = RdashDocument.LoadFromJson(saved.ToString());
             Assert.True(JToken.DeepEquals(saved, JObject.Parse(reloaded.ToJsonString())));
         }

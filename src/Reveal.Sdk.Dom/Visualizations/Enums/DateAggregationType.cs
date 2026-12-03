@@ -8,6 +8,8 @@
         Month,
         Day,
         Hour,
-        Minute
+        Minute,
+        // Last so the numeric values above stay unchanged for compiled consumers.
+        Week
     }
 }
