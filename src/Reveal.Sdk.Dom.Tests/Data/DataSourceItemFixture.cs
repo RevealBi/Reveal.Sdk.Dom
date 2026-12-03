@@ -484,6 +484,7 @@ namespace Reveal.Sdk.Dom.Tests.Data
             // Assert
             var exception = Assert.Throws<ArgumentException>(act);
             Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
+        }
 
         [Fact]
         public void Join_KeepsProcessDataOnServer_WhenTheJoinIsRejected()
@@ -499,7 +500,6 @@ namespace Reveal.Sdk.Dom.Tests.Data
             // Assert
             Assert.True(dataSourceItem.ProcessDataOnServer);
             Assert.True(joinedItem.ProcessDataOnServer);
-        }
         }
 
         [Theory]
