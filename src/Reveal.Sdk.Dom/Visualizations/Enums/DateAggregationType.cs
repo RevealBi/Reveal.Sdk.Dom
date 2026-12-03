@@ -9,7 +9,7 @@
         Day,
         Hour,
         Minute,
-        // Last, so the values of the others don't change.
+        // Last so the numeric values above stay unchanged for compiled consumers.
         Week
     }
 }

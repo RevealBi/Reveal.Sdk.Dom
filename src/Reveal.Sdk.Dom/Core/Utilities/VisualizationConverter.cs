@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+using Reveal.Sdk.Dom.Core.Serialization;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
@@ -26,15 +28,18 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             if (!(sourceVisualization.DataDefinition is TabularDataDefinition tabularDataDefinition))
                 return null;
 
-            // Get the data source item
-            var dataSourceItem = sourceVisualization.GetDataSourceItem();
+            // The item is shared with the source visualization (and, once loaded, with others), so it is left as it is.
+            var dataSourceItem = tabularDataDefinition.DataSourceItem;
             if (dataSourceItem == null)
                 return null;
+
+            // Each column's field name, with the value whose column it is (null for a dimension's column)
+            var addedFields = new Dictionary<string, NumberDataField>(StringComparer.OrdinalIgnoreCase);
 
             // Extract columns based on options
             var columns = options.IncludeAllFields
                 ? ExtractAllFields(tabularDataDefinition)
-                : ExtractVisualizationFields(sourceVisualization, tabularDataDefinition);
+                : ExtractVisualizationFields(sourceVisualization, addedFields);
 
             if (columns == null || columns.Count == 0)
                 return null;
@@ -49,6 +54,16 @@ namespace Reveal.Sdk.Dom.Core.Utilities
                 RowSpan = sourceVisualization.RowSpan,
                 Description = sourceVisualization.Description
             };
+
+            // The grid keeps the source visualization's own fields (filters, formatting, sorting, calculated expressions),
+            // not the item's, which may be a loaded item's union of every visualization's fields.
+            var gridFields = tabularDataDefinition.Fields.Clone();
+            foreach (var field in gridFields)
+            {
+                if (field.FieldName != null && addedFields.TryGetValue(field.FieldName, out var value) && value != null)
+                    TakeValueFormats(field, value);
+            }
+            ((TabularDataDefinition)gridVisualization.DataDefinition).Fields = gridFields;
 
             // Add columns
             foreach (var column in columns)
@@ -125,12 +140,27 @@ namespace Reveal.Sdk.Dom.Core.Utilities
         }
 
         /// <summary>
-        /// Extracts only the fields actively used in the visualization.
+        /// Like Reveal's editor, a value's column takes the value's own formatting and conditional formatting,
+        /// as a copy the grid doesn't share with the source visualization.
         /// </summary>
-        private static List<TabularColumn> ExtractVisualizationFields(IVisualization visualization, TabularDataDefinition dataDefinition)
+        private static void TakeValueFormats(IField field, NumberDataField value)
+        {
+            if (field is NumberField numberField && value.Formatting != null)
+                numberField.Formatting = CloneUtility.Clone(value.Formatting);
+
+            ((IFieldConditionalFormatting)field).ConditionalFormatting = value.ConditionalFormatting == null
+                ? null
+                : JsonConvert.DeserializeObject<Dictionary<string, object>>(RdashSerializer.SerializeObject(value.ConditionalFormatting),
+                    new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+        }
+
+        /// <summary>
+        /// Extracts only the fields actively used in the visualization. Like Reveal's editor when it switches a chart to a grid,
+        /// every column is visible and post-calculated values are skipped, since their fields aren't fields of the grid's data.
+        /// </summary>
+        private static List<TabularColumn> ExtractVisualizationFields(IVisualization visualization, Dictionary<string, NumberDataField> addedFields)
         {
             var columns = new List<TabularColumn>();
-            var addedFields = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Extract from interface-based properties
             AddColumnsFromCategory(visualization, addedFields, columns);
@@ -149,7 +179,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             return columns;
         }
 
-        private static void AddColumnsFromCategory(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromCategory(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is ICategory category)
             {
@@ -157,7 +187,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromCategories(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromCategories(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is ICategories categories)
             {
@@ -165,7 +195,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromLabel(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromLabel(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is ILabel label)
             {
@@ -173,7 +203,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromLabels(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromLabels(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is ILabels labels)
             {
@@ -181,7 +211,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromValues(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromValues(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IValues values)
             {
@@ -189,7 +219,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromRows(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromRows(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IRows rows)
             {
@@ -197,7 +227,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromColumns(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromColumns(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IColumns cols)
             {
@@ -205,7 +235,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromFinance(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromFinance(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IFinance finance)
             {
@@ -216,7 +246,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromDate(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromDate(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IDate date)
             {
@@ -224,7 +254,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromTargets(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromTargets(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is ITargets targets)
             {
@@ -232,7 +262,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromMap(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromMap(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             // ScatterMapVisualization has specific properties for map data
             if (visualization is ScatterMapVisualization scatterMap)
@@ -252,7 +282,7 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddColumnsFromAxis(IVisualization visualization, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumnsFromAxis(IVisualization visualization, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (visualization is IAxis axis)
             {
@@ -261,19 +291,24 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddDimensionColumn(DimensionColumn column, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddDimensionColumn(DimensionColumn column, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (column?.DataField != null)
             {
-                var fieldName = column.DataField.FieldName;
-                if (!string.IsNullOrEmpty(fieldName) && addedFields.Add(fieldName))
-                {
-                    columns.Add(new TabularColumn(fieldName));
-                }
+                AddColumn(column.DataField.FieldName, null, addedFields, columns);
             }
         }
 
-        private static void AddDimensionColumns(IEnumerable<DimensionColumn> dimensionColumns, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddColumn(string fieldName, NumberDataField value, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
+        {
+            if (!string.IsNullOrEmpty(fieldName) && !addedFields.ContainsKey(fieldName))
+            {
+                addedFields.Add(fieldName, value);
+                columns.Add(new TabularColumn(fieldName));
+            }
+        }
+
+        private static void AddDimensionColumns(IEnumerable<DimensionColumn> dimensionColumns, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (dimensionColumns == null)
                 return;
@@ -284,19 +319,15 @@ namespace Reveal.Sdk.Dom.Core.Utilities
             }
         }
 
-        private static void AddMeasureColumn(MeasureColumn column, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddMeasureColumn(MeasureColumn column, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
-            if (column?.DataField != null)
+            if (column?.DataField != null && !column.DataField.IsCalculated)
             {
-                var fieldName = column.DataField.FieldName;
-                if (!string.IsNullOrEmpty(fieldName) && addedFields.Add(fieldName))
-                {
-                    columns.Add(new TabularColumn(fieldName));
-                }
+                AddColumn(column.DataField.FieldName, column.DataField, addedFields, columns);
             }
         }
 
-        private static void AddMeasureColumns(IEnumerable<MeasureColumn> measureColumns, HashSet<string> addedFields, List<TabularColumn> columns)
+        private static void AddMeasureColumns(IEnumerable<MeasureColumn> measureColumns, Dictionary<string, NumberDataField> addedFields, List<TabularColumn> columns)
         {
             if (measureColumns == null)
                 return;

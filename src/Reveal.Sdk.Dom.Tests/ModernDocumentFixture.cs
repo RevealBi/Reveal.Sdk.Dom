@@ -103,6 +103,7 @@ namespace Reveal.Sdk.Dom.Tests
         [InlineData(DateAggregationType.Hour, 2, "Hour,Minute")]
         [InlineData(DateAggregationType.Minute, 1, "Minute")]
         [InlineData(DateAggregationType.Quarter, 1, "Quarter")]
+        [InlineData(DateAggregationType.Week, 1, "Week")]
         public void ModernDateHierarchy_WritesExplicitLevelsAndIsIdempotent(DateAggregationType aggregation, int count, string levels)
         {
             var chart = new ColumnChartVisualization(DataSource()).SetLabel(new DateDataField("Date") { AggregationType = aggregation }).SetValue("Sales");
