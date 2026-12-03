@@ -486,6 +486,22 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
         }
 
+        [Fact]
+        public void Join_KeepsProcessDataOnServer_WhenTheJoinIsRejected()
+        {
+            // Arrange
+            var dataSource = new MySqlDataSource();
+            var dataSourceItem = new MySqlDataSourceItem("Left", dataSource) { ProcessDataOnServer = true };
+            var joinedItem = new MySqlDataSourceItem("Right", dataSource) { ProcessDataOnServer = true };
+
+            // Act
+            Assert.Throws<ArgumentException>(() => dataSourceItem.Join("A", "Id", "B.[Id]", joinedItem));
+
+            // Assert
+            Assert.True(dataSourceItem.ProcessDataOnServer);
+            Assert.True(joinedItem.ProcessDataOnServer);
+        }
+
         [Theory]
         [InlineData(typeof(AmazonAthenaDataSourceItem), false)]
         [InlineData(typeof(AmazonRedshiftDataSourceItem), false)]

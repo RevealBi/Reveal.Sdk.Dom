@@ -207,12 +207,7 @@ namespace Reveal.Sdk.Dom.Data
         /// <exception cref="ArgumentException">A right field name is <c>X.[name]</c> and <c>X</c> is not <paramref name="alias"/>.</exception>
         public void Join(string alias, IEnumerable<JoinCondition> joins, DataSourceItem dataSourceItem)
         {
-            if (this is IProcessDataOnServer current)
-                current.ProcessDataOnServer = false;
-
-            if (dataSourceItem is IProcessDataOnServer dsi)
-                dsi.ProcessDataOnServer = false;
-
+            // Format the conditions first, so a rejected join leaves both items unchanged.
             var additionalTable = new JoinTable(alias, dataSourceItem);
             foreach (var join in joins)
             {
@@ -226,6 +221,12 @@ namespace Reveal.Sdk.Dom.Data
                 };
                 additionalTable.JoinConditions.Add(joinCondition);
             }
+
+            if (this is IProcessDataOnServer current)
+                current.ProcessDataOnServer = false;
+
+            if (dataSourceItem is IProcessDataOnServer dsi)
+                dsi.ProcessDataOnServer = false;
 
             foreach (var field in dataSourceItem.Fields.Clone())
             {
