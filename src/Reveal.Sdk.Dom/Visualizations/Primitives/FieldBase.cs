@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Reveal.Sdk.Dom.Visualizations
 {
-    public abstract class FieldBase<TFilter> : IField, IFieldDataType
+    public abstract class FieldBase<TFilter> : IField, IFieldDataType, IFieldConditionalFormatting
         where TFilter : IFilter
     {
         private string _fieldLabel;
@@ -71,8 +71,8 @@ namespace Reveal.Sdk.Dom.Visualizations
         internal Dictionary<string, object> Properties { get; set; } = new Dictionary<string, object>();
 
         //the conditional formatting of a grid or single-row column, as the Reveal editor writes it - not modeled yet, so kept as written
-        [JsonProperty]
-        internal Dictionary<string, object> ConditionalFormatting { get; set; }
+        [JsonProperty("ConditionalFormatting")]
+        Dictionary<string, object> IFieldConditionalFormatting.ConditionalFormatting { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
         public SortingType Sorting { get; set; } = SortingType.None;
