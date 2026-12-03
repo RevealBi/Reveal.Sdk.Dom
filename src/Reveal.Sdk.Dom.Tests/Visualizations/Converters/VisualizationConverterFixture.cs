@@ -1,6 +1,8 @@
+using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Utilities;
 using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
+using System.Linq;
 using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests.Visualizations.Converters
@@ -214,6 +216,174 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Converters
             // Assert
             Assert.NotNull(result);
             Assert.Equal(2, result.Columns.Count); // Should only have Category and Sales, no duplicates
+        }
+
+        // The "Average Months Tenant Stays" chart of Reveal's Market Rents.rdash as Reveal's editor saved it, trimmed:
+        // two hidden values that feed a visible post-calculated value.
+        private const string MarketRentsJson = """
+        {
+            "Title": "Market Rents",
+            "FormatVersion": 6,
+            "DataSources": [{ "_type": "DataSourceType", "Id": "docker_db", "Provider": "SQLITE", "Description": "Docker DB", "Properties": {} }],
+            "Widgets": [{
+                "_type": "WidgetType",
+                "Id": "29c37ac4-3db4-426f-2c22-f1aecc026dd2",
+                "Title": "Average Months Tenant Stays",
+                "DataSpec": {
+                    "_type": "TabularDataSpecType",
+                    "DataSourceItem": { "_type": "DataSourceItemType", "Id": "docker_db_Market Rent Analysis", "Title": "Market Rent Analysis", "DataSourceId": "docker_db", "HasTabularData": true, "Properties": { "Table": "Market Rent Analysis" } },
+                    "Fields": [
+                        { "FieldName": "date", "FieldType": "Date", "IsHidden": true },
+                        { "FieldName": "Lease Rent Amount", "FieldType": "Number", "IsHidden": true, "Formatting": { "_type": "NumberFormattingSpecType", "FormatType": "Number", "DecimalDigits": 2 } },
+                        { "FieldName": "Market Rent Amount", "FieldType": "Number", "IsHidden": true }
+                    ]
+                },
+                "VisualizationSettings": { "_type": "ChartVisualizationSettingsType", "VisualizationType": "CHART", "ChartType": "Line" },
+                "VisualizationDataSpec": {
+                    "_type": "CategoryVisualizationDataSpecType",
+                    "FormatVersion": 1,
+                    "Rows": [{ "_type": "DimensionColumnSpecType", "SummarizationField": { "_type": "SummarizationDateFieldType", "FieldName": "date", "DateAggregationType": "Month" } }],
+                    "Values": [
+                        { "_type": "MeasureColumnSpecType", "SummarizationField": { "_type": "SummarizationValueFieldType", "FieldName": "Market Rent Amount", "IsHidden": true, "AggregationType": "Avg", "IsCalculated": false,
+                            "Formatting": { "_type": "NumberFormattingSpecType", "FormatType": "Currency", "DecimalDigits": 2, "ShowGroupingSeparator": true } } },
+                        { "_type": "MeasureColumnSpecType", "SummarizationField": { "_type": "SummarizationValueFieldType", "FieldName": "Lease Rent Amount", "IsHidden": true, "AggregationType": "Avg", "IsCalculated": false,
+                            "Formatting": { "_type": "NumberFormattingSpecType", "FormatType": "Number", "DecimalDigits": 0 },
+                            "ConditionalFormatting": { "Minimum": { "ValueType": "LowestValue" }, "Maximum": { "ValueType": "HighestValue" }, "Bands": [{ "_type": "ConditionalFormattingBandType", "Type": "NumberValue", "Color": "Green", "Value": 80, "Shape": "Circle" }] } } },
+                        { "_type": "MeasureColumnSpecType", "SummarizationField": { "_type": "SummarizationValueFieldType", "FieldName": "Gain/Loss", "IsHidden": false, "AggregationType": "Sum", "IsCalculated": true,
+                            "Expression": "[Avg of Lease Rent Amount]-[Avg of Market Rent Amount]",
+                            "Formatting": { "_type": "NumberFormattingSpecType", "FormatType": "Number", "DecimalDigits": 0 } } }
+                    ]
+                }
+            }]
+        }
+        """;
+
+        private static ColumnChartVisualization SalesChart(params NumberDataField[] values)
+        {
+            var dataSourceItem = new RestDataSourceItem("Test");
+            dataSourceItem.Fields.Add(new TextField("Region"));
+            dataSourceItem.Fields.Add(new NumberField("Sales"));
+            dataSourceItem.Fields.Add(new NumberField("Cost"));
+            var chart = new ColumnChartVisualization(dataSourceItem).SetLabel("Region");
+            foreach (var value in values)
+                chart.Values.Add(new MeasureColumn(value));
+            return chart;
+        }
+
+        private static IField GridField(GridVisualization grid, string fieldName)
+        {
+            return ((TabularDataDefinition)grid.DataDefinition).Fields.Single(f => f.FieldName == fieldName);
+        }
+
+        [Fact]
+        public void ToGrid_KeepsTheChartFieldFormats_WithoutChangingTheDataSourceItem()
+        {
+            // Arrange
+            var dataSourceItem = new RestDataSourceItem("Test");
+            dataSourceItem.Fields.Add(new DateField("Date"));
+            dataSourceItem.Fields.Add(new NumberField("Sales"));
+            var chart = new ColumnChartVisualization(dataSourceItem).SetLabel("Date");
+            var chartDate = (DateField)((TabularDataDefinition)chart.DataDefinition).Fields[0];
+            chartDate.Formatting = new DateFormatting("dd-MMM-yyyy");
+
+            // Act
+            var result = VisualizationConverter.ToGrid(chart);
+
+            // Assert
+            Assert.Equal("dd-MMM-yyyy", ((DateField)GridField(result, "Date")).Formatting.DateFormat);
+            Assert.Null(((DateField)dataSourceItem.Fields[0]).Formatting);
+        }
+
+        [Fact]
+        public void ToGrid_GivesAValueColumnTheValueFormatting()
+        {
+            // Arrange
+            var sales = new NumberDataField("Sales");
+            sales.Formatting.FormatType = NumberFormattingType.Currency;
+            sales.Formatting.DecimalDigits = 4;
+            var chart = SalesChart(sales);
+            var chartSales = (NumberField)((TabularDataDefinition)chart.DataDefinition).Fields[1];
+            chartSales.Formatting = new NumberFormatting { DecimalDigits = 1 };
+
+            // Act
+            var result = VisualizationConverter.ToGrid(chart);
+
+            // Assert
+            var gridSales = (NumberField)GridField(result, "Sales");
+            Assert.Equal(NumberFormattingType.Currency, gridSales.Formatting.FormatType);
+            Assert.Equal(4, gridSales.Formatting.DecimalDigits);
+            Assert.NotSame(sales.Formatting, gridSales.Formatting);
+            Assert.Equal(1, chartSales.Formatting.DecimalDigits);
+        }
+
+        [Fact]
+        public void ToGrid_ShowsTheColumnOfAValueHiddenInTheChart()
+        {
+            // Act
+            var result = VisualizationConverter.ToGrid(SalesChart(new NumberDataField("Sales"), new NumberDataField("Cost") { IsHidden = true }));
+
+            // Assert
+            Assert.Equal(new[] { "Region", "Sales", "Cost" }, result.Columns.Select(c => c.FieldName));
+            Assert.All(result.Columns, c => Assert.False(c.IsHidden));
+        }
+
+        [Fact]
+        public void ToGrid_SkipsAPostCalculatedValue()
+        {
+            // Arrange
+            var margin = new NumberDataField("Margin") { IsCalculated = true, Expression = "[Sum of Sales]-[Sum of Cost]" };
+            var chart = SalesChart(new NumberDataField("Sales") { IsHidden = true }, new NumberDataField("Cost") { IsHidden = true }, margin);
+
+            // Act
+            var result = VisualizationConverter.ToGrid(chart);
+
+            // Assert
+            Assert.Equal(new[] { "Region", "Sales", "Cost" }, result.Columns.Select(c => c.FieldName));
+            Assert.All(result.Columns, c => Assert.False(c.IsHidden));
+        }
+
+        [Fact]
+        public void ToGrid_ConvertsAnEditorChart_WhoseHiddenValuesFeedACalculatedValue()
+        {
+            // Arrange
+            var document = RdashDocument.LoadFromJson(MarketRentsJson);
+
+            // Act
+            document.Visualizations.Add(VisualizationConverter.ToGrid(document.Visualizations[0]));
+
+            // Assert
+            var grid = JObject.Parse(document.ToJsonString())["Widgets"][1];
+            Assert.Equal(new[] { "date", "Market Rent Amount", "Lease Rent Amount" },
+                grid["VisualizationDataSpec"]["Columns"].Select(c => (string)c["FieldName"]));
+            Assert.All(grid["VisualizationDataSpec"]["Columns"], c => Assert.NotEqual(true, (bool?)c["IsHidden"]));
+            var fields = grid["DataSpec"]["Fields"].ToDictionary(f => (string)f["FieldName"]);
+            Assert.Equal("Currency", (string)fields["Market Rent Amount"]["Formatting"]["FormatType"]);
+            Assert.Equal(2, (int)fields["Market Rent Amount"]["Formatting"]["DecimalDigits"]);
+            Assert.True((bool)fields["Market Rent Amount"]["Formatting"]["ShowGroupingSeparator"]);
+            Assert.Equal(0, (int)fields["Lease Rent Amount"]["Formatting"]["DecimalDigits"]);
+            Assert.Equal("Green", (string)fields["Lease Rent Amount"].SelectToken("ConditionalFormatting.Bands[0].Color"));
+            Assert.Equal(80, (double?)fields["Lease Rent Amount"].SelectToken("ConditionalFormatting.Bands[0].Value"));
+            Assert.Null(fields["Market Rent Amount"]["ConditionalFormatting"]);
+        }
+
+        [Fact]
+        public void ToGrid_DoesNotShareTheValueConditionalFormattingRulesWithTheChart()
+        {
+            // Arrange
+            var json = JObject.Parse(MarketRentsJson);
+            json["Widgets"][0]["VisualizationDataSpec"]["Values"][1]["SummarizationField"]["ConditionalFormatting"]["Definitions"] =
+                JArray.Parse("""[{ "Operator": "GreaterThan", "Value": 80, "Color": "Green" }]""");
+            var document = RdashDocument.LoadFromJson(json.ToString());
+            var chart = (LineChartVisualization)document.Visualizations[0];
+            document.Visualizations.Add(VisualizationConverter.ToGrid(chart));
+
+            // Act
+            chart.Values[1].DataField.ConditionalFormatting.Definitions[0]["Color"] = "Red";
+
+            // Assert
+            var grid = JObject.Parse(document.ToJsonString())["Widgets"][1];
+            var gridField = grid["DataSpec"]["Fields"].Single(f => (string)f["FieldName"] == "Lease Rent Amount");
+            Assert.Equal("Green", (string)gridField.SelectToken("ConditionalFormatting.Definitions[0].Color"));
         }
 
         [Fact]
