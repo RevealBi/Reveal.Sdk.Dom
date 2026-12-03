@@ -328,6 +328,59 @@ namespace Reveal.Sdk.Dom.Tests
             // Add more assertions based on the expected content of the loaded document
         }
 
+        [Theory]
+        [InlineData("Coral Reef")]
+        [InlineData("Hot Air Balloon")]
+        [InlineData("Default Theme")]
+        public void RdashDocument_LoadFromJson_WithUnknownThemeName_ShouldLoadAsMountainAndKeepTheName(string themeName)
+        {
+            var json = JObject.Parse(new RdashDocument("Themed") { Theme = Theme.Ocean }.ToJsonString());
+            json["ThemeName"] = themeName;
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Equal("Themed", document.Title);
+            Assert.Equal(Theme.Mountain, document.Theme);
+            Assert.Equal(themeName, (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
+        [Fact]
+        public void RdashDocument_Theme_WhenSetAfterLoadingAnUnknownThemeName_ShouldReplaceIt()
+        {
+            var json = JObject.Parse(new RdashDocument("Themed").ToJsonString());
+            json["ThemeName"] = "Coral Reef";
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            document.Theme = Theme.Ocean;
+
+            Assert.Equal("rvDashboardOceanTheme", (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
+        [Theory]
+        [InlineData("rvDashboardAuroraTheme", Theme.Aurora)]
+        [InlineData("rvDashboardOceanTheme", Theme.Ocean)]
+        public void RdashDocument_LoadFromJson_WithKnownThemeName_ShouldLoadThatTheme(string themeName, Theme expected)
+        {
+            var json = JObject.Parse(new RdashDocument("Themed").ToJsonString());
+            json["ThemeName"] = themeName;
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Equal(expected, document.Theme);
+            Assert.Equal(themeName, (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
+        [Fact]
+        public void RdashDocument_LoadFromJson_WithLegacyThemeName_ShouldKeepIt()
+        {
+            var json = JObject.Parse(new RdashDocument("Themed").ToJsonString());
+            json["ThemeName"] = "Rocky Mountain";
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Equal("Rocky Mountain", (string)JObject.Parse(document.ToJsonString())["ThemeName"]);
+        }
+
         [Fact]
         public void RdashDocument_LoadFromJson_WithByteOrderMark_ShouldLoadDocument()
         {

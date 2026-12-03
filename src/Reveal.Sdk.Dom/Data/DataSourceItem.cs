@@ -21,6 +21,7 @@ namespace Reveal.Sdk.Dom.Data
         }
 
         private string _id = Guid.NewGuid().ToString();
+        [JsonProperty(Order = 0)]
         public string Id
         {
             get => _id;
@@ -32,9 +33,11 @@ namespace Reveal.Sdk.Dom.Data
             }
         }
 
+        [JsonProperty(Order = 1)]
         public string Title { get; set; }
 
         private string _subtitle;
+        [JsonProperty(Order = 2)]
         public string Subtitle
         {
             get => _subtitle;
@@ -46,13 +49,13 @@ namespace Reveal.Sdk.Dom.Data
             }
         }
 
-        [JsonProperty]
+        [JsonProperty(Order = 3)]
         internal string DataSourceId { get; set; }
 
-        [JsonProperty]
+        [JsonProperty(Order = 4)]
         internal bool HasTabularData { get; set; } = true;
 
-        [JsonProperty]
+        [JsonProperty(Order = 5)]
         internal bool HasAsset { get; set; }
 
         /// <summary>
@@ -64,16 +67,16 @@ namespace Reveal.Sdk.Dom.Data
         /// <summary>
         /// A dictionary of additional properties specific to the data source provider, such as the item's Table, Schema or Database.
         /// </summary>
-        [JsonProperty]
+        [JsonProperty(Order = 6)]
         public Dictionary<string, object> Properties { get; set; } = new Dictionary<string, object>();
 
-        [JsonProperty]
+        [JsonProperty(Order = 7)]
         internal Dictionary<string, object> Settings { get; set; }
 
-        [JsonProperty]
+        [JsonProperty(Order = 8)]
         internal Dictionary<string, object> Parameters { get; set; } = new Dictionary<string, object>();
 
-        [JsonProperty]
+        [JsonProperty(Order = 9)]
         internal DataSourceItem ResourceItem { get; set; }
 
         private List<IField> _fields = new List<IField>();
