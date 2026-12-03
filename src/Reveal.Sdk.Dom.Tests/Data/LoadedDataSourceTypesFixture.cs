@@ -201,7 +201,7 @@ namespace Reveal.Sdk.Dom.Tests.Data
         }
 
         [Fact]
-        public void GetDataSourceItem_KeepsTheLoadedItemFields_SoOneVisualizationsFieldsDontReplaceThem()
+        public void GetDataSourceItem_KeepsTheLoadedItemFields_SoTheFieldsOfOneVisualizationDontReplaceThem()
         {
             var labeled = Field("Date", "Date");
             labeled["FieldLabel"] = "When";

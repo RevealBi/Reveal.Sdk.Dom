@@ -247,6 +247,35 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
+        public void GetDataSourceItem_KeepsTheItemDataSource_WhenTheDocumentDoesntHoldItYet()
+        {
+            // Arrange
+            var dataSource = new MicrosoftSqlServerDataSource { Host = "h", Database = "db" };
+            var resourceItemDataSource = new DataSource { Id = "ResourceDataSource" };
+            var dataSourceItem = new MicrosoftSqlServerDataSourceItem("Orders", dataSource)
+            {
+                Table = "Orders",
+                Fields = new List<IField> { new TextField("Region"), new NumberField("Sales") }
+            };
+            dataSourceItem.ResourceItem = new DataSourceItem { DataSource = resourceItemDataSource };
+            dataSourceItem.ResourceItemDataSource = resourceItemDataSource;
+            var document = new RdashDocument("d");
+            var grid = new GridVisualization("g", dataSourceItem).SetColumns("Region");
+            document.Visualizations.Add(grid);
+
+            // Act
+            var dataSourceItemResult = grid.GetDataSourceItem();
+
+            // Assert
+            Assert.Same(dataSource, dataSourceItemResult.DataSource);
+            Assert.Equal(dataSource.Id, dataSourceItemResult.DataSourceId);
+            Assert.Same(resourceItemDataSource, dataSourceItemResult.ResourceItemDataSource);
+            var reloaded = RdashDocument.LoadFromJson(document.ToJsonString());
+            Assert.Contains(reloaded.DataSources, x => x.Id == dataSource.Id);
+            Assert.Equal(dataSource.Id, reloaded.Visualizations[0].GetDataSourceItem().DataSourceId);
+        }
+
+        [Fact]
         public void GetDataSourceItem_ReturnsTheItemWithItsOwnFields_WhenUseTabularData()
         {
             // Arrange

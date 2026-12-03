@@ -105,9 +105,17 @@ namespace Reveal.Sdk.Dom.Visualizations
             var document = ((IParentDocument)this).Document;
             if (document != null)
             {
-                dataSourceItem.DataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.DataSourceId);
+                // The document holds the data sources only once it's saved, so one it doesn't hold yet stays as it is.
+                var dataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.DataSourceId);
+                if (dataSource != null)
+                    dataSourceItem.DataSource = dataSource;
+
                 if (dataSourceItem.ResourceItem != null)
-                    dataSourceItem.ResourceItemDataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.ResourceItem.DataSourceId);
+                {
+                    var resourceItemDataSource = document.DataSources.FirstOrDefault(x => x.Id == dataSourceItem.ResourceItem.DataSourceId);
+                    if (resourceItemDataSource != null)
+                        dataSourceItem.ResourceItemDataSource = resourceItemDataSource;
+                }
             }
 
             return dataSourceItem;
