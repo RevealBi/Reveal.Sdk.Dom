@@ -222,7 +222,32 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
-        public void GetDataSourceItem_ReturnsCorrectFields_WhenUseTabularData()
+        public void GetDataSourceItem_LeavesTheSharedItemFieldsAsTheyAre()
+        {
+            // Arrange
+            var dataSourceItem = new DataSourceItem
+            {
+                HasTabularData = true,
+                Fields = new List<IField> { new TextField("Region"), new NumberField("Sales"), new NumberField("Cost") }
+            };
+            var chart = new ColumnChartVisualization("Chart", dataSourceItem);
+            var chartFields = ((TabularDataDefinition)chart.DataDefinition).Fields;
+            chartFields[0].FieldLabel = "Area";
+            chartFields.RemoveAt(2);
+
+            // Act
+            var dataSourceItemResult = chart.GetDataSourceItem();
+            var grid = new GridVisualization("Grid", dataSourceItem);
+
+            // Assert
+            Assert.Same(dataSourceItem, dataSourceItemResult);
+            var gridFields = ((TabularDataDefinition)grid.DataDefinition).Fields;
+            Assert.Equal(new[] { "Region", "Sales", "Cost" }, gridFields.ConvertAll(f => f.FieldName));
+            Assert.Equal("Region", gridFields[0].FieldLabel);
+        }
+
+        [Fact]
+        public void GetDataSourceItem_ReturnsTheItemWithItsOwnFields_WhenUseTabularData()
         {
             // Arrange
             var dataSource = new DataSource()
@@ -265,7 +290,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
 
             // Assert
             Assert.Equal(dataSourceItem, dataSourceItemResult);
-            Assert.Equal((visualization.DataDefinition as TabularDataDefinition).Fields.Count, dataSourceItemResult.Fields.Count);
+            Assert.Equal(new[] { "A", "B", "C", "D" }, dataSourceItemResult.Fields.ConvertAll(f => f.FieldName));
             Assert.Equal(dataSourceItemResult.DataSource.Id, dataSource.Id);
             Assert.Equal(dataSourceItemResult.ResourceItemDataSource.Id, dataSourceResourceItem.Id);
         }

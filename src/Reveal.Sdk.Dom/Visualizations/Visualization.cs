@@ -93,17 +93,14 @@ namespace Reveal.Sdk.Dom.Visualizations
         }
 
         /// <summary>
-        /// Gets the data source item for the visualization.
+        /// Gets the data source item for the visualization, with its data sources resolved from the document.
+        /// The item may be shared with other visualizations, so its fields are left as they are: the visualization's
+        /// own fields are in its <see cref="TabularDataDefinition.Fields"/>.
         /// </summary>
         /// <returns>The <see cref="DataSourceItem"/></returns>
         public DataSourceItem GetDataSourceItem()
         {
             var dataSourceItem = DataDefinition.DataSourceItem;
-            if (DataDefinition is TabularDataDefinition tdd)
-            {
-                // Keeps the item's parameters as they are, which the Fields setter of some items rebuilds.
-                dataSourceItem.SetFieldsWithoutNotification(tdd.Fields.Clone());
-            }
 
             var document = ((IParentDocument)this).Document;
             if (document != null)
