@@ -459,15 +459,15 @@ namespace Reveal.Sdk.Dom.Tests.Data
         [Fact]
         public void Join_MatchesTheJoinedAlias_Ordinally()
         {
-            // Arrange: a culture-sensitive comparison ignores the soft hyphen, so "A­.x" would start with "A.".
+            // Arrange: a culture-sensitive comparison ignores the soft hyphen, so "A\u00AD.x" would start with "A.".
             var dataSourceItem = new DataSourceItem();
             dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
 
             // Act
-            dataSourceItem.Join("B", "A­.x", "x", new DataSourceItem());
+            dataSourceItem.Join("B", "A\u00AD.x", "x", new DataSourceItem());
 
             // Assert
-            Assert.Equal("[A­.x]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+            Assert.Equal("[A\u00AD.x]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
         }
 
         [Theory]
@@ -484,7 +484,6 @@ namespace Reveal.Sdk.Dom.Tests.Data
             // Assert
             var exception = Assert.Throws<ArgumentException>(act);
             Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
-        }
 
         [Fact]
         public void Join_KeepsProcessDataOnServer_WhenTheJoinIsRejected()
@@ -500,6 +499,7 @@ namespace Reveal.Sdk.Dom.Tests.Data
             // Assert
             Assert.True(dataSourceItem.ProcessDataOnServer);
             Assert.True(joinedItem.ProcessDataOnServer);
+        }
         }
 
         [Theory]
