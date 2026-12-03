@@ -348,12 +348,17 @@ namespace Reveal.Sdk.Dom.Tests.Data
         [Theory]
         [InlineData("FieldName", "[FieldName]")]
         [InlineData("[FieldName]", "[FieldName]")]
+        [InlineData("dim.CustKey", "[dim.CustKey]")]
+        [InlineData("[dim.CustKey]", "[dim.CustKey]")]
         [InlineData("A.FieldName", "A.[FieldName]")]
         [InlineData("A.[FieldName]", "A.[FieldName]")]
-        public void ValidateLeftJoinFieldName_ReturnsFieldName_WithLeftFieldName(string fieldName, string expected)
+        [InlineData("A.dim.CustKey", "A.[dim.CustKey]")]
+        [InlineData("A.[dim.CustKey]", "A.[dim.CustKey]")]
+        public void Join_FormatsLeftFieldName_WithLeftFieldName(string fieldName, string expected)
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "FieldName", "FieldName", new DataSourceItem());
             var joinConditions = new List<JoinCondition> { new JoinCondition(fieldName, "") };
             var dataSourceItemToJoin = new DataSourceItem();
 
@@ -361,16 +366,21 @@ namespace Reveal.Sdk.Dom.Tests.Data
             dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
 
             // Assert
-            Assert.Equal(expected, dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+            Assert.Equal(expected, dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
         }
 
         [Theory]
-        [InlineData("FieldName")]
-        [InlineData("[FieldName]")]
-        [InlineData("Alias.FieldName")]
-        [InlineData("Alias.[FieldName]")]
-        [InlineData("[Alias.FieldName]")]
-        public void ValidateRightFieldName_ReturnsFieldName_WithValidRightFieldName(string fieldName)
+        [InlineData("FieldName", "Alias.[FieldName]")]
+        [InlineData("[FieldName]", "Alias.[FieldName]")]
+        [InlineData("Alias.FieldName", "Alias.[FieldName]")]
+        [InlineData("Alias.[FieldName]", "Alias.[FieldName]")]
+        [InlineData("[Alias.FieldName]", "Alias.[Alias.FieldName]")]
+        [InlineData("FieldName.Alias", "Alias.[FieldName.Alias]")]
+        [InlineData("[FieldName.Alias]", "Alias.[FieldName.Alias]")]
+        [InlineData("Alias.FieldName.FieldName1", "Alias.[FieldName.FieldName1]")]
+        [InlineData("[dim.CustKey]", "Alias.[dim.CustKey]")]
+        [InlineData("Alias.[dim.CustKey]", "Alias.[dim.CustKey]")]
+        public void Join_FormatsRightFieldName_WithRightFieldName(string fieldName, string expected)
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
@@ -381,26 +391,115 @@ namespace Reveal.Sdk.Dom.Tests.Data
             dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
 
             // Assert
-            Assert.Equal("Alias.[FieldName]", dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
+            Assert.Equal(expected, dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
         }
 
-        [Theory]
-        [InlineData("FieldName.Alias")]
-        [InlineData("[FieldName.Alias]")]
-        [InlineData("Alias.FieldName.FieldName1")]
-        public void ValidateRightFieldName_ThrowsException_WithInvalidRightFieldName(string fieldName)
+        [Fact]
+        public void Join_KeepsBracketedFieldNamesWithDots_AsWritten()
         {
             // Arrange
             var dataSourceItem = new DataSourceItem();
-            var joinConditions = new List<JoinCondition> { new JoinCondition("", fieldName) };
-            var dataSourceItemToJoin = new DataSourceItem();
+            dataSourceItem.Join("A", new List<JoinCondition> { new JoinCondition("[dim.CustKey]", "[dim.CustKey]") }, new DataSourceItem());
 
             // Act
-            Action act = () => dataSourceItem.Join("Alias", joinConditions, dataSourceItemToJoin);
-            ArgumentException exception = Assert.Throws<ArgumentException>(act);
+            dataSourceItem.Join("B", new List<JoinCondition> { new JoinCondition("A.[dim.CustKey]", "[dim.CustKey]") }, new DataSourceItem());
 
             // Assert
+            Assert.Equal("[dim.CustKey]", dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+            Assert.Equal("A.[dim.CustKey]", dataSourceItem.JoinTables[0].JoinConditions[0].RightFieldName);
+            Assert.Equal("A.[dim.CustKey]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+            Assert.Equal("B.[dim.CustKey]", dataSourceItem.JoinTables[1].JoinConditions[0].RightFieldName);
+        }
+
+        [Fact]
+        public void Join_KeepsAliasQualifiedLeftFieldName_WhenTheAliasIsNotJoinedOnThisItem()
+        {
+            // Arrange: a loaded dashboard keeps its joins in the visualization's data definition, not in the item's JoinTables.
+            var dataSourceItem = new DataSourceItem();
+
+            // Act
+            dataSourceItem.Join("B", new List<JoinCondition> { new JoinCondition("A.[CustomerId]", "[CustomerId]") }, new DataSourceItem());
+
+            // Assert
+            Assert.Equal("A.[CustomerId]", dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+        }
+
+        [Theory]
+        [InlineData("A.B.[dim.CustKey]", "A.B.[dim.CustKey]")]
+        [InlineData("A.B.CustKey", "A.B.[CustKey]")]
+        [InlineData("A.CustKey", "A.[CustKey]")]
+        public void Join_FormatsLeftFieldName_WithTheLongestMatchingAlias(string fieldName, string expected)
+        {
+            // Arrange: "A" and "A.B" are both joined, so "A.B.x" could start with either alias.
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+            dataSourceItem.Join("A.B", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("C", new List<JoinCondition> { new JoinCondition(fieldName, "CustKey") }, new DataSourceItem());
+
+            // Assert
+            Assert.Equal(expected, dataSourceItem.JoinTables[2].JoinConditions[0].LeftFieldName);
+        }
+
+        [Fact]
+        public void Join_ReadsAnUnbracketedLeftFieldName_AsAFieldOfThisItem_WhenItsPrefixIsNotAJoinedAlias()
+        {
+            // Arrange: no table "X" is joined, so "X.name" is the whole name of a field of this item.
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("B", "X.name", "name", new DataSourceItem());
+
+            // Assert
+            Assert.Equal("[X.name]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+        }
+
+        [Fact]
+        public void Join_MatchesTheJoinedAlias_Ordinally()
+        {
+            // Arrange: a culture-sensitive comparison ignores the soft hyphen, so "A\u00AD.x" would start with "A.".
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("B", "A\u00AD.x", "x", new DataSourceItem());
+
+            // Assert
+            Assert.Equal("[A\u00AD.x]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+        }
+
+        [Theory]
+        [InlineData("B.[Id]")]
+        [InlineData("B.[dim.CustKey]")]
+        public void Join_ThrowsException_WithARightFieldNameQualifiedByAnotherAlias(string fieldName)
+        {
+            // Arrange
+            var dataSourceItem = new DataSourceItem();
+
+            // Act
+            Action act = () => dataSourceItem.Join("A", "Id", fieldName, new DataSourceItem());
+
+            // Assert
+            var exception = Assert.Throws<ArgumentException>(act);
             Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
+        }
+
+        [Fact]
+        public void Join_KeepsProcessDataOnServer_WhenTheJoinIsRejected()
+        {
+            // Arrange
+            var dataSource = new MySqlDataSource();
+            var dataSourceItem = new MySqlDataSourceItem("Left", dataSource) { ProcessDataOnServer = true };
+            var joinedItem = new MySqlDataSourceItem("Right", dataSource) { ProcessDataOnServer = true };
+
+            // Act
+            Assert.Throws<ArgumentException>(() => dataSourceItem.Join("A", "Id", "B.[Id]", joinedItem));
+
+            // Assert
+            Assert.True(dataSourceItem.ProcessDataOnServer);
+            Assert.True(joinedItem.ProcessDataOnServer);
         }
 
         [Theory]
