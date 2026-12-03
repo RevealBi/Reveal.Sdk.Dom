@@ -442,6 +442,50 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.Equal(expected, dataSourceItem.JoinTables[2].JoinConditions[0].LeftFieldName);
         }
 
+        [Fact]
+        public void Join_ReadsAnUnbracketedLeftFieldName_AsAFieldOfThisItem_WhenItsPrefixIsNotAJoinedAlias()
+        {
+            // Arrange: no table "X" is joined, so "X.name" is the whole name of a field of this item.
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("B", "X.name", "name", new DataSourceItem());
+
+            // Assert
+            Assert.Equal("[X.name]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+        }
+
+        [Fact]
+        public void Join_MatchesTheJoinedAlias_Ordinally()
+        {
+            // Arrange: a culture-sensitive comparison ignores the soft hyphen, so "A­.x" would start with "A.".
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("B", "A­.x", "x", new DataSourceItem());
+
+            // Assert
+            Assert.Equal("[A­.x]", dataSourceItem.JoinTables[1].JoinConditions[0].LeftFieldName);
+        }
+
+        [Theory]
+        [InlineData("B.[Id]")]
+        [InlineData("B.[dim.CustKey]")]
+        public void Join_ThrowsException_WithARightFieldNameQualifiedByAnotherAlias(string fieldName)
+        {
+            // Arrange
+            var dataSourceItem = new DataSourceItem();
+
+            // Act
+            Action act = () => dataSourceItem.Join("A", "Id", fieldName, new DataSourceItem());
+
+            // Assert
+            var exception = Assert.Throws<ArgumentException>(act);
+            Assert.Equal($"Invalid right field name format: {fieldName}", exception.Message);
+        }
+
         [Theory]
         [InlineData(typeof(AmazonAthenaDataSourceItem), false)]
         [InlineData(typeof(AmazonRedshiftDataSourceItem), false)]

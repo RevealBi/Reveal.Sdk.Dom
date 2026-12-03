@@ -169,6 +169,23 @@ namespace Reveal.Sdk.Dom.Data
 
         protected virtual void OnFieldsPropertyChanged(List<IField> fields) { }
 
+        /// <summary>
+        /// Joins another data source item to this one, so a visualization created from this item can use the fields of both.
+        /// </summary>
+        /// <param name="alias">The alias of the joined table. The joined item's fields are added to this item's fields as <c>alias.fieldName</c>.</param>
+        /// <param name="leftJoinFieldName">
+        /// The field of this item to join on. <c>[name]</c> and <c>alias.[name]</c> are kept as written, whatever dots <c>name</c> has.
+        /// An unbracketed name that starts with the alias of a table joined before, such as <c>alias.name</c>, is that table's field;
+        /// any other unbracketed name is the whole name of a field of this item, so <c>X.name</c> becomes <c>[X.name]</c> when no table
+        /// <c>X</c> was joined.
+        /// </param>
+        /// <param name="rightJoinFieldName">
+        /// The field of the joined item to join on: <c>name</c>, <c>[name]</c>, <c>alias.name</c> or <c>alias.[name]</c>, all written
+        /// <c>alias.[name]</c>. An unbracketed name that doesn't start with the alias is the field's whole name, whatever dots it has,
+        /// and so is a bracketed one: <c>[alias.name]</c> becomes <c>alias.[alias.name]</c>.
+        /// </param>
+        /// <param name="dataSourceItem">The data source item to join.</param>
+        /// <exception cref="ArgumentException">The right field name is <c>X.[name]</c> and <c>X</c> is not <paramref name="alias"/>.</exception>
         public void Join(string alias, string leftJoinFieldName, string rightJoinFieldName, DataSourceItem dataSourceItem)
         {
             Join(alias, new List<JoinCondition>
@@ -177,6 +194,17 @@ namespace Reveal.Sdk.Dom.Data
             }, dataSourceItem);
         }
 
+        /// <summary>
+        /// Joins another data source item to this one on one or more conditions, so a visualization created from this item can use
+        /// the fields of both.
+        /// </summary>
+        /// <param name="alias">The alias of the joined table. The joined item's fields are added to this item's fields as <c>alias.fieldName</c>.</param>
+        /// <param name="joins">
+        /// The fields to join on: the left field from this item, the right field from the joined item, written as described in
+        /// <see cref="Join(string, string, string, DataSourceItem)"/>.
+        /// </param>
+        /// <param name="dataSourceItem">The data source item to join.</param>
+        /// <exception cref="ArgumentException">A right field name is <c>X.[name]</c> and <c>X</c> is not <paramref name="alias"/>.</exception>
         public void Join(string alias, IEnumerable<JoinCondition> joins, DataSourceItem dataSourceItem)
         {
             if (this is IProcessDataOnServer current)
@@ -218,7 +246,7 @@ namespace Reveal.Sdk.Dom.Data
                 return fieldName;
 
             var joinTable = JoinTables
-                .Where(table => fieldName.StartsWith($"{table.Alias}."))
+                .Where(table => fieldName.StartsWith($"{table.Alias}.", StringComparison.Ordinal))
                 .OrderByDescending(table => table.Alias.Length)
                 .FirstOrDefault();
             if (joinTable != null)
@@ -231,26 +259,29 @@ namespace Reveal.Sdk.Dom.Data
         private static bool IsAliasQualified(string fieldName)
         {
             var nameStart = fieldName.IndexOf(".[", StringComparison.Ordinal);
-            return nameStart > 0 && fieldName.EndsWith("]") && fieldName.IndexOfAny(new[] { '[', ']' }, 0, nameStart) < 0;
+            return nameStart > 0 && fieldName.EndsWith("]", StringComparison.Ordinal) && fieldName.IndexOfAny(new[] { '[', ']' }, 0, nameStart) < 0;
         }
 
         // The right field always belongs to the joined table: "alias.[name]" is kept as written, "[name]" and "alias.name" become
-        // "alias.[name]", and any other name is the field's whole name, whatever dots it has.
+        // "alias.[name]", and any other name is the field's whole name, whatever dots it has. "X.[name]" with another alias is
+        // rejected, since it names a field of another table.
         private static string FormatRightJoinFieldName(string fieldName, string alias)
         {
             var prefix = $"{alias}.";
-            if (fieldName.StartsWith($"{prefix}[") && fieldName.EndsWith("]"))
+            if (fieldName.StartsWith($"{prefix}[", StringComparison.Ordinal) && fieldName.EndsWith("]", StringComparison.Ordinal))
                 return fieldName;
+            if (IsAliasQualified(fieldName))
+                throw new ArgumentException($"Invalid right field name format: {fieldName}");
             if (IsBracketed(fieldName))
                 return $"{prefix}{fieldName}";
-            if (fieldName.StartsWith(prefix))
+            if (fieldName.StartsWith(prefix, StringComparison.Ordinal))
                 return $"{prefix}[{fieldName.Substring(prefix.Length)}]";
             return $"{prefix}[{fieldName}]";
         }
 
         private static bool IsBracketed(string fieldName)
         {
-            return fieldName.StartsWith("[") && fieldName.EndsWith("]");
+            return fieldName.StartsWith("[", StringComparison.Ordinal) && fieldName.EndsWith("]", StringComparison.Ordinal);
         }
 
         protected void UpdateResourceItemDataSource(DataSource dataSource)
