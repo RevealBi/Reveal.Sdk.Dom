@@ -5,6 +5,7 @@ using Reveal.Sdk.Dom.Core.Utilities;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Reveal.Sdk.Dom.Data
 {
@@ -208,23 +209,29 @@ namespace Reveal.Sdk.Dom.Data
             JoinTables.Add(additionalTable);
         }
 
-        // "[name]" and "alias.[name]" are kept as written, whatever dots the name has. A name that starts with the alias of a
-        // table joined before ("alias.name") is that table's field; any other name is a field of this item.
+        // "[name]" and "alias.[name]" are kept as written, whatever dots the name has, even when the alias isn't a table joined
+        // here (a loaded dashboard's joins aren't in JoinTables). A name that starts with the alias of a table joined before
+        // ("alias.name", the longest alias when several match) is that table's field; any other name is a field of this item.
         private string FormatLeftJoinFieldName(string fieldName)
         {
-            if (IsBracketed(fieldName))
+            if (IsBracketed(fieldName) || IsAliasQualified(fieldName))
                 return fieldName;
 
-            foreach (var joinTable in JoinTables)
-            {
-                var prefix = $"{joinTable.Alias}.";
-                if (fieldName.StartsWith($"{prefix}[") && fieldName.EndsWith("]"))
-                    return fieldName;
-                if (fieldName.StartsWith(prefix))
-                    return $"{prefix}[{fieldName.Substring(prefix.Length)}]";
-            }
+            var joinTable = JoinTables
+                .Where(table => fieldName.StartsWith($"{table.Alias}."))
+                .OrderByDescending(table => table.Alias.Length)
+                .FirstOrDefault();
+            if (joinTable != null)
+                return $"{joinTable.Alias}.[{fieldName.Substring(joinTable.Alias.Length + 1)}]";
 
             return $"[{fieldName}]";
+        }
+
+        // "alias.[name]": an alias without brackets, then the bracketed field name.
+        private static bool IsAliasQualified(string fieldName)
+        {
+            var nameStart = fieldName.IndexOf(".[", StringComparison.Ordinal);
+            return nameStart > 0 && fieldName.EndsWith("]") && fieldName.IndexOfAny(new[] { '[', ']' }, 0, nameStart) < 0;
         }
 
         // The right field always belongs to the joined table: "alias.[name]" is kept as written, "[name]" and "alias.name" become

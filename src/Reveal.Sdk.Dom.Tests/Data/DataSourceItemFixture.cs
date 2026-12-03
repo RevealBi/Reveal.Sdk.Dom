@@ -411,6 +411,37 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.Equal("B.[dim.CustKey]", dataSourceItem.JoinTables[1].JoinConditions[0].RightFieldName);
         }
 
+        [Fact]
+        public void Join_KeepsAliasQualifiedLeftFieldName_WhenTheAliasIsNotJoinedOnThisItem()
+        {
+            // Arrange: a loaded dashboard keeps its joins in the visualization's data definition, not in the item's JoinTables.
+            var dataSourceItem = new DataSourceItem();
+
+            // Act
+            dataSourceItem.Join("B", new List<JoinCondition> { new JoinCondition("A.[CustomerId]", "[CustomerId]") }, new DataSourceItem());
+
+            // Assert
+            Assert.Equal("A.[CustomerId]", dataSourceItem.JoinTables[0].JoinConditions[0].LeftFieldName);
+        }
+
+        [Theory]
+        [InlineData("A.B.[dim.CustKey]", "A.B.[dim.CustKey]")]
+        [InlineData("A.B.CustKey", "A.B.[CustKey]")]
+        [InlineData("A.CustKey", "A.[CustKey]")]
+        public void Join_FormatsLeftFieldName_WithTheLongestMatchingAlias(string fieldName, string expected)
+        {
+            // Arrange: "A" and "A.B" are both joined, so "A.B.x" could start with either alias.
+            var dataSourceItem = new DataSourceItem();
+            dataSourceItem.Join("A", "Id", "Id", new DataSourceItem());
+            dataSourceItem.Join("A.B", "Id", "Id", new DataSourceItem());
+
+            // Act
+            dataSourceItem.Join("C", new List<JoinCondition> { new JoinCondition(fieldName, "CustKey") }, new DataSourceItem());
+
+            // Assert
+            Assert.Equal(expected, dataSourceItem.JoinTables[2].JoinConditions[0].LeftFieldName);
+        }
+
         [Theory]
         [InlineData(typeof(AmazonAthenaDataSourceItem), false)]
         [InlineData(typeof(AmazonRedshiftDataSourceItem), false)]
