@@ -1,4 +1,6 @@
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
 using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
@@ -12,6 +14,40 @@ namespace Reveal.Sdk.Dom.Tests.Data
 {
     public class DataSourceItemFixture
     {
+        [Fact]
+        public void ToJsonString_PreservesPropertyOrder_RegardlessOfReflectionOrder()
+        {
+            var item = new DataSourceItem
+            {
+                Settings = new Dictionary<string, object>(),
+                ResourceItem = new DataSourceItem()
+            };
+            var settings = new JsonSerializerSettings
+            {
+                ContractResolver = new ReversedMemberContractResolver()
+            };
+
+            var json = JObject.Parse(JsonConvert.SerializeObject(item, settings));
+            var expected = new[]
+            {
+                "_type", "Id", "Title", "Subtitle", "DataSourceId", "HasTabularData",
+                "HasAsset", "Properties", "Settings", "Parameters", "ResourceItem"
+            };
+
+            Assert.Equal(expected, json.Properties().Select(property => property.Name));
+            Assert.Equal(expected, ((JObject)json["ResourceItem"]).Properties().Select(property => property.Name));
+        }
+
+        private sealed class ReversedMemberContractResolver : DefaultContractResolver
+        {
+            protected override List<MemberInfo> GetSerializableMembers(Type objectType)
+            {
+                var members = base.GetSerializableMembers(objectType);
+                members.Reverse();
+                return members;
+            }
+        }
+
         [Fact]
         public void Constructor_GeneratesNotNullObject_WithoutArguments()
         {
