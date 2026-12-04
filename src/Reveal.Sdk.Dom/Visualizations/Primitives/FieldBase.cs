@@ -49,7 +49,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         public string Expression { get; set; }
 
         /// <summary>
-        /// Gets or sets the data filter to apply to the field.
+        /// Gets or sets the data filter to apply to the field. It filters the source rows before they are aggregated.
         /// Returns <c>null</c> when the loaded filter is of another type than the field's.
         /// </summary>
         [JsonIgnore]
