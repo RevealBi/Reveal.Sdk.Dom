@@ -119,7 +119,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
         {
             // Arrange
             var revenue = new NumberDataField("Revenue");
-            revenue.Filter = new NumberFilter { RuleType = NumberRuleType.TopItems, Value = 3 };
+            revenue.Filter = new NumberFilter { FilterType = FilterType.FilterByRule, RuleType = NumberRuleType.TopItems, Value = 3 };
 
             // Act
             var widget = JObject.Parse(RevenueByProduct(revenue).ToJsonString())["Widgets"][0];
@@ -127,6 +127,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             // Assert
             var filter = widget["VisualizationDataSpec"]["Values"][0]["SummarizationField"]["Filter"];
             Assert.Equal("NumberFilterType", (string)filter["_type"]);
+            Assert.Equal("FilterByRule", (string)filter["FilterType"]);
             Assert.Equal("TopItems", (string)filter["RuleType"]);
             Assert.Equal(3, (double)filter["Value"]);
             Assert.Null(widget["DataSpec"]["Fields"].Single(x => (string)x["FieldName"] == "Revenue")["Filter"]);
@@ -137,7 +138,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
         {
             // Arrange
             var revenue = new NumberDataField("Revenue");
-            revenue.Filter = new NumberFilter { RuleType = NumberRuleType.TopItems, Value = 3 };
+            revenue.Filter = new NumberFilter { FilterType = FilterType.FilterByRule, RuleType = NumberRuleType.TopItems, Value = 3 };
             var json = RevenueByProduct(revenue).ToJsonString();
 
             // Act
@@ -145,6 +146,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var filter = ((ColumnChartVisualization)document.Visualizations[0]).Values[0].DataField.Filter;
 
             // Assert
+            Assert.Equal(FilterType.FilterByRule, filter.FilterType);
             Assert.Equal(NumberRuleType.TopItems, filter.RuleType);
             Assert.Equal(3, filter.Value);
             Assert.True(JToken.DeepEquals(JObject.Parse(json), JObject.Parse(document.ToJsonString())));

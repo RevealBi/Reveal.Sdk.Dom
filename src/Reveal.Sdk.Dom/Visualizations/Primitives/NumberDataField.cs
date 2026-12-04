@@ -53,6 +53,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// <summary>
         /// Gets or sets the filter on the value's aggregated result: it keeps the categories whose aggregated value matches the rule,
         /// such as the top 3 categories by this value (<see cref="NumberRuleType.TopItems"/> with a <see cref="NumberFilter.Value"/> of 3).
+        /// The rule is applied only when the filter's <see cref="FilterBase.FilterType"/> is <see cref="FilterType.FilterByRule"/>.
         /// To filter the source rows before they are aggregated, use <see cref="IVisualizationExtensions.AddDataFilter{T, TFilter}"/> or the data source item field's <see cref="FieldBase{TFilter}.DataFilter"/> instead.
         /// </summary>
         [JsonProperty]
