@@ -1,5 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Data;
+using Reveal.Sdk.Dom.Filters;
 using Reveal.Sdk.Dom.Visualizations;
 using System;
 using System.Collections.Generic;
@@ -98,6 +100,63 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
 
             // Assert
             Assert.Equal(expectedJObject, actualJObject);
+        }
+
+        [Fact]
+        public void Filter_IsPublic()
+        {
+            // Act
+            var property = typeof(NumberDataField).GetProperty(nameof(NumberDataField.Filter));
+
+            // Assert
+            Assert.NotNull(property);
+            Assert.True(property.GetMethod.IsPublic);
+            Assert.True(property.SetMethod.IsPublic);
+        }
+
+        [Fact]
+        public void ToJsonString_WritesTheFilterOnTheValueNotOnTheSourceField_WhenFilterIsSet()
+        {
+            // Arrange
+            var revenue = new NumberDataField("Revenue");
+            revenue.Filter = new NumberFilter { RuleType = NumberRuleType.TopItems, Value = 3 };
+
+            // Act
+            var widget = JObject.Parse(RevenueByProduct(revenue).ToJsonString())["Widgets"][0];
+
+            // Assert
+            var filter = widget["VisualizationDataSpec"]["Values"][0]["SummarizationField"]["Filter"];
+            Assert.Equal("NumberFilterType", (string)filter["_type"]);
+            Assert.Equal("TopItems", (string)filter["RuleType"]);
+            Assert.Equal(3, (double)filter["Value"]);
+            Assert.Null(widget["DataSpec"]["Fields"].Single(x => (string)x["FieldName"] == "Revenue")["Filter"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_ReadsTheFilter_WhenTheValueHasOne()
+        {
+            // Arrange
+            var revenue = new NumberDataField("Revenue");
+            revenue.Filter = new NumberFilter { RuleType = NumberRuleType.TopItems, Value = 3 };
+            var json = RevenueByProduct(revenue).ToJsonString();
+
+            // Act
+            var document = RdashDocument.LoadFromJson(json);
+            var filter = ((ColumnChartVisualization)document.Visualizations[0]).Values[0].DataField.Filter;
+
+            // Assert
+            Assert.Equal(NumberRuleType.TopItems, filter.RuleType);
+            Assert.Equal(3, filter.Value);
+            Assert.True(JToken.DeepEquals(JObject.Parse(json), JObject.Parse(document.ToJsonString())));
+        }
+
+        private static RdashDocument RevenueByProduct(NumberDataField revenue)
+        {
+            var dataSourceItem = new DataSourceItem("Sales", new DataSource())
+                .SetFields(new List<IField> { new TextField("Product"), new NumberField("Revenue") });
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new ColumnChartVisualization("Top products", dataSourceItem).SetLabel("Product").SetValue(revenue));
+            return document;
         }
     }
 }

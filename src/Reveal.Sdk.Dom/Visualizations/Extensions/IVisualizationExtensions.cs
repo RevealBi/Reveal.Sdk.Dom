@@ -14,6 +14,10 @@ namespace Reveal.Sdk.Dom.Visualizations
             return visualization;
         }
 
+        /// <summary>
+        /// Sets the data filter of a field of the data source item: it filters the source rows before they are aggregated.
+        /// To keep the top or bottom categories by an aggregated value, set the value's <see cref="NumberDataField.Filter"/> instead.
+        /// </summary>
         public static T AddDataFilter<T, TFilter>(this T visualization, string fieldName, TFilter filter)
             where T : IVisualization
             where TFilter : IFilter
