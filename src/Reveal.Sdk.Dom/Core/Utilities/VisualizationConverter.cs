@@ -110,7 +110,8 @@ namespace Reveal.Sdk.Dom.Core.Utilities
                 ChartType.TextBox,
                 ChartType.Text,
                 ChartType.Custom,
-                ChartType.Image
+                ChartType.Image,
+                ChartType.Unknown // an UnsupportedVisualization, whose data the library doesn't read
             };
 
             return !incompatibleTypes.Contains(visualization.ChartType);

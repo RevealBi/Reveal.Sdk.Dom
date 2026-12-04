@@ -115,8 +115,9 @@ namespace Reveal.Sdk.Dom
         /// </summary>
         public bool UseAutoLayout { get; set; } = true;
 
+        // Any JSON: Reveal writes a string now, but Reveal Desktop 1.2 wrote an array, and Reveal reads any value as text.
         [JsonProperty]
-        internal string Tags { get; set; }
+        internal JToken Tags { get; set; }
 
         /// <summary>
         /// Gets the collection of data sources available for creating visualizations.

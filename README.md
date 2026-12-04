@@ -20,6 +20,10 @@ string filePath = Path.Combine(Environment.CurrentDirectory, "Sales.rdash");
 var document = RdashDocument.Load(filePath);
 ```
 
+A visualization the library can't read, such as the old map visualization, doesn't stop the dashboard from loading: it
+becomes an `UnsupportedVisualization`, whose `Reason` says why, and is saved as it was read. Its title, position and
+size can still be changed, and `Import` skips it with a warning.
+
 ### Create Dashboard
 
 ```cs
