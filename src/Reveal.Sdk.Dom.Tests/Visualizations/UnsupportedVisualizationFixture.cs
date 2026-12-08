@@ -183,6 +183,39 @@ public class UnsupportedVisualizationFixture
     }
 
     [Fact]
+    public void Load_KeepsAVisualizationThatCantBeRead_WhoseTitleAndIdArentText()
+    {
+        var json = JObject.Parse(Dashboard());
+        var map = (JObject)json["Widgets"][0];
+        map["Title"] = new JObject { ["Text"] = "Sales by Region" };
+        map["Id"] = new JArray(7);
+        map["Description"] = new JArray();
+        map["CustomBackgroundColor"] = new JObject();
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var unsupported = Assert.IsType<UnsupportedVisualization>(document.Visualizations[0]);
+        Assert.Null(unsupported.Title);
+        Assert.Null(unsupported.Id);
+        Assert.Null(unsupported.Description);
+        Assert.Null(unsupported.BackgroundColor);
+        Assert.True(JToken.DeepEquals(map, SavedWidgets(document)[0]));
+    }
+
+    [Fact]
+    public void Import_LeavesOutAVisualizationThatCantBeRead_WhoseTitleIsntText()
+    {
+        var json = JObject.Parse(Dashboard());
+        json["Widgets"][0]["Title"] = new JObject();
+        var source = RdashDocument.LoadFromJson(json.ToString());
+        var target = new RdashDocument("Target");
+
+        target.Import(source, source.Visualizations[0]);
+
+        Assert.Empty(target.Visualizations);
+    }
+
+    [Fact]
     public void Load_SaysAVisualizationHasNoSettings()
     {
         var json = JObject.Parse(Dashboard());

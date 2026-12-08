@@ -37,7 +37,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// </summary>
         public string Id
         {
-            get => Json.Value<string>("Id");
+            get => GetString("Id");
             set => SetString("Id", value);
         }
 
@@ -46,7 +46,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// </summary>
         public string Title
         {
-            get => Json.Value<string>("Title");
+            get => GetString("Title");
             set => SetString("Title", value);
         }
 
@@ -55,7 +55,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// </summary>
         public string Description
         {
-            get => Json.Value<string>("Description");
+            get => GetString("Description");
             set => SetString("Description", value);
         }
 
@@ -64,7 +64,7 @@ namespace Reveal.Sdk.Dom.Visualizations
         /// </summary>
         public string BackgroundColor
         {
-            get => Json.Value<string>("CustomBackgroundColor");
+            get => GetString("CustomBackgroundColor");
             set => SetString("CustomBackgroundColor", value);
         }
 
@@ -94,6 +94,9 @@ namespace Reveal.Sdk.Dom.Visualizations
             get => Json.Value<int?>("RowSpan") ?? 0;
             set => Json["RowSpan"] = value;
         }
+
+        // Null for a value that isn't text, a number or the like, such as an object or an array, which is still saved as it was read.
+        string GetString(string name) => Json[name] is JValue value ? (string)value : null;
 
         // Leaves out a null value, as the other visualizations do when saved.
         void SetString(string name, string value)

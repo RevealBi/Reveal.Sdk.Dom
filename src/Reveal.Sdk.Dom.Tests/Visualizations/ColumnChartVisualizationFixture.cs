@@ -406,6 +406,22 @@ public class ColumnChartVisualizationFixture
     }
 
     [Fact]
+    public void Load_KeepsAChartWithASpecTypeItDoesntKnow_AsItWasRead()
+    {
+        var json = JObject.Parse(SalesChartDashboard("Region"));
+        var spec = (JObject)json["Widgets"][0]["VisualizationDataSpec"];
+        spec["_type"] = "SomeFutureVisualizationDataSpecType";
+        spec["FutureSetting"] = 3;
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var chart = Assert.IsType<UnsupportedVisualization>(document.Visualizations[0]);
+        Assert.Contains("SomeFutureVisualizationDataSpecType", chart.Reason);
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
+        Assert.True(JToken.DeepEquals(spec, saved), saved.ToString());
+    }
+
+    [Fact]
     public void Load_ReadsAWeekLabel()
     {
         var json = JObject.Parse(SalesChartDashboard("Date"));
