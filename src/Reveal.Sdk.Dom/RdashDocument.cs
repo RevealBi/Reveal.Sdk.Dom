@@ -18,6 +18,10 @@ using System.Runtime.Serialization;
 
 namespace Reveal.Sdk.Dom
 {
+    /// <summary>
+    /// A Reveal dashboard: its title, data sources, visualizations, filters and layout. Create a new one, or load one
+    /// from an .rdash file, a stream or JSON, change it, and save it back.
+    /// </summary>
     public sealed class RdashDocument : IAIMetadata
     {
         private VisualizationCollection _visualizations;
