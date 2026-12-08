@@ -89,7 +89,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization
                 using (var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None })
                 {
                     var wireDocument = JObject.Load(reader);
-                    ModernDocumentWriter.Prepare(wireDocument);
+                    ModernDocumentWriter.Prepare(wireDocument, document);
                     return wireDocument.ToString(Formatting.Indented);
                 }
             }

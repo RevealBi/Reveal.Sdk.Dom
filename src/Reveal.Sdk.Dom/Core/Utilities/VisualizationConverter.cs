@@ -12,7 +12,19 @@ namespace Reveal.Sdk.Dom.Core.Utilities
     /// </summary>
     public static class VisualizationConverter
     {
-
+        /// <summary>
+        /// Converts a visualization to a <see cref="GridVisualization"/> over the same data source item, with the same ID,
+        /// title, description, layout, fields, filters and filter bindings.
+        /// </summary>
+        /// <param name="sourceVisualization">The visualization to convert.</param>
+        /// <param name="options">The conversion options, or <c>null</c> for the defaults, which include only the fields
+        /// the visualization uses.</param>
+        /// <returns>
+        /// A new <see cref="GridVisualization"/>, or <c>null</c> if the visualization can't be converted: see
+        /// <see cref="CanConvertToGrid(IVisualization)"/>. It is also <c>null</c> if the visualization has no tabular data
+        /// definition or data source item, or no columns to show.
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="sourceVisualization"/> is <c>null</c>.</exception>
         public static GridVisualization ToGrid(IVisualization sourceVisualization, GridConversionOptions options = null)
         {
             if (sourceVisualization == null)
@@ -110,7 +122,8 @@ namespace Reveal.Sdk.Dom.Core.Utilities
                 ChartType.TextBox,
                 ChartType.Text,
                 ChartType.Custom,
-                ChartType.Image
+                ChartType.Image,
+                ChartType.Unknown // an UnsupportedVisualization, whose data the library doesn't read
             };
 
             return !incompatibleTypes.Contains(visualization.ChartType);

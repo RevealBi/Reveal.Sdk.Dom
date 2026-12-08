@@ -11,8 +11,10 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
         public override Visualization ReadJson(JsonReader reader, Type objectType, Visualization existingValue, bool hasExistingValue, JsonSerializer serializer)
         {
             JObject jObject = JObject.Load(reader);
-            var visualizationSettings = jObject["VisualizationSettings"];
-            var visualizationType = visualizationSettings["_type"].Value<string>();
+            var visualizationSettings = jObject["VisualizationSettings"] as JObject
+                ?? throw new JsonException("Visualization has no VisualizationSettings.");
+            var visualizationType = visualizationSettings["_type"]?.Value<string>()
+                ?? throw new JsonException("Visualization has no VisualizationSettings._type.");
             Type vizType = visualizationType switch
             {          
                 SchemaTypeNames.AssetVisualizationSettingsType => typeof(ImageVisualization),

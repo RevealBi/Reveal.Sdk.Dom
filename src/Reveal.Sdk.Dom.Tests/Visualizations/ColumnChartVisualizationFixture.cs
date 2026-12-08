@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Serialization;
@@ -357,5 +358,81 @@ public class ColumnChartVisualizationFixture
 
         // Assert
         Assert.Equal(expectedNormalized.Trim(), actualNormalized.Trim());
+    }
+
+    private static string SalesChartDashboard(string label)
+    {
+        var item = new RestDataSourceItem("Sales") { Url = "https://example.com/sales", Fields = new List<IField> { new DateField("Date"), new TextField("Region"), new NumberField("Amount") } };
+        var document = new RdashDocument("Sales");
+        document.Visualizations.Add(new ColumnChartVisualization("Sales", item).SetLabel(label).SetValue("Amount"));
+        return document.ToJsonString();
+    }
+
+    [Fact]
+    public void Load_ReadsAChartWithOnlyValues_SavedWithAPivotSpec()
+    {
+        // Reveal saves a chart with only values ("Totals Only") with a pivot spec.
+        var json = JObject.Parse(SalesChartDashboard("Region"));
+        var spec = (JObject)json["Widgets"][0]["VisualizationDataSpec"];
+        spec["_type"] = "PivotVisualizationDataSpecType";
+        spec["Columns"] = new JArray();
+        spec["ShowGrandTotals"] = true;
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var chart = Assert.IsType<ColumnChartVisualization>(document.Visualizations[0]);
+        Assert.Equal("Region", chart.Labels.Single().DataField.FieldName);
+        Assert.Equal("Amount", chart.Values.Single().DataField.FieldName);
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
+        Assert.Equal("PivotVisualizationDataSpecType", saved["_type"].Value<string>());
+        Assert.True(JToken.DeepEquals(new JArray(), saved["Columns"]));
+        Assert.True(saved["ShowGrandTotals"].Value<bool>());
+    }
+
+    [Fact]
+    public void Load_KeepsTheColumnsOfAChartSavedWithAPivotSpec()
+    {
+        var json = JObject.Parse(SalesChartDashboard("Region"));
+        var spec = (JObject)json["Widgets"][0]["VisualizationDataSpec"];
+        spec["_type"] = "PivotVisualizationDataSpecType";
+        spec["Columns"] = new JArray(spec["Rows"][0].DeepClone());
+        spec["Rows"] = new JArray();
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
+        Assert.True(JToken.DeepEquals(spec["Columns"], saved["Columns"]), saved.ToString());
+        Assert.Null(saved["ShowGrandTotals"]);
+    }
+
+    [Fact]
+    public void Load_KeepsAChartWithASpecTypeItDoesntKnow_AsItWasRead()
+    {
+        var json = JObject.Parse(SalesChartDashboard("Region"));
+        var spec = (JObject)json["Widgets"][0]["VisualizationDataSpec"];
+        spec["_type"] = "SomeFutureVisualizationDataSpecType";
+        spec["FutureSetting"] = 3;
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var chart = Assert.IsType<UnsupportedVisualization>(document.Visualizations[0]);
+        Assert.Contains("SomeFutureVisualizationDataSpecType", chart.Reason);
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"];
+        Assert.True(JToken.DeepEquals(spec, saved), saved.ToString());
+    }
+
+    [Fact]
+    public void Load_ReadsAWeekLabel()
+    {
+        var json = JObject.Parse(SalesChartDashboard("Date"));
+        var label = json["Widgets"][0]["VisualizationDataSpec"]["Rows"][0]["SummarizationField"];
+        label["DateAggregationType"] = "Week";
+
+        var document = RdashDocument.LoadFromJson(json.ToString());
+
+        var chart = Assert.IsType<ColumnChartVisualization>(document.Visualizations[0]);
+        Assert.Equal(DateAggregationType.Week, ((DateDataField)chart.Labels.First().DataField).AggregationType);
+        var saved = JObject.Parse(document.ToJsonString())["Widgets"][0]["VisualizationDataSpec"]["Rows"][0]["SummarizationField"];
+        Assert.Equal("Week", saved["DateAggregationType"].Value<string>());
     }
 }

@@ -382,6 +382,31 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void RdashDocument_LoadFromJson_KeepsTagsThatArentAString()
+        {
+            var document = RdashDocument.LoadFromJson("""{ "Title": "Sales", "Tags": [ "finance", "2024" ] }""");
+
+            Assert.Equal("Sales", document.Title);
+            Assert.True(JToken.DeepEquals(new JArray("finance", "2024"), JObject.Parse(document.ToJsonString())["Tags"]));
+        }
+
+        [Fact]
+        public void RdashDocument_Load_ReadsADashboardJsonWithAByteOrderMark()
+        {
+            var stream = new MemoryStream();
+            using (var zipArchive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            using (var writer = new StreamWriter(zipArchive.CreateEntry("Dashboard.json").Open(), new System.Text.UTF8Encoding(true)))
+            {
+                writer.Write("""{ "Title": "Sales" }""");
+            }
+            stream.Position = 0;
+
+            var document = RdashDocument.Load(stream);
+
+            Assert.Equal("Sales", document.Title);
+        }
+
+        [Fact]
         public void RdashDocument_LoadFromJson_WithByteOrderMark_ShouldLoadDocument()
         {
             var json = "\uFEFF" + new RdashDocument("With BOM").ToJsonString();

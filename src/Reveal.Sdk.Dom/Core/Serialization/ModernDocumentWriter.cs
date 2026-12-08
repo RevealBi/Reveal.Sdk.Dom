@@ -1,4 +1,5 @@
-using Newtonsoft.Json.Linq;
+﻿using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Visualizations;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -8,10 +9,14 @@ namespace Reveal.Sdk.Dom.Core.Serialization
     // This is deliberately not a general importer for legacy SDK dashboards.
     internal static class ModernDocumentWriter
     {
-        internal static void Prepare(JObject document)
+        internal static void Prepare(JObject document, RdashDocument source = null)
         {
-            foreach (var widget in (document["Widgets"] as JArray ?? new JArray()).OfType<JObject>())
+            var widgets = document["Widgets"] as JArray ?? new JArray();
+            for (var i = 0; i < widgets.Count; i++)
             {
+                // A visualization the library can't read is saved as it was read.
+                if (!(widgets[i] is JObject widget) || source?.Visualizations.ElementAtOrDefault(i) is UnsupportedVisualization)
+                    continue;
                 var data = widget["DataSpec"] as JObject;
                 var spec = widget["VisualizationDataSpec"] as JObject;
                 if (data != null)

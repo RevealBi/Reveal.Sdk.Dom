@@ -6,10 +6,9 @@
         Semester,
         Quarter,
         Month,
+        Week,
         Day,
         Hour,
-        Minute,
-        // Last so the numeric values above stay unchanged for compiled consumers.
-        Week
+        Minute
     }
 }
