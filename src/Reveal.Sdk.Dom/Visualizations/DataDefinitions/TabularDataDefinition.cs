@@ -18,6 +18,8 @@ namespace Reveal.Sdk.Dom.Visualizations
         [JsonProperty]
         internal bool IsTransposed { get; set; }
 
+        // Neither Fields nor TransposedFields keeps a field's IsHidden: Reveal ignores it, so a load and save drops it on purpose.
+        // See RevealBi/Reveal.Sdk.Dom#440 and RevealBi/revealbi-dom#73.
         [JsonProperty]
         public List<IField> Fields { get; internal set; } = new List<IField>();
 
