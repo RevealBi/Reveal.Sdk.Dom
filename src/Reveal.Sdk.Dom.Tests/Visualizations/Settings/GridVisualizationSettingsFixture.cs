@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
 using Reveal.Sdk.Dom.Visualizations.Settings;
 using Xunit;
@@ -22,6 +24,7 @@ public class GridVisualizationSettingsFixture
         Assert.Empty(settings.GroupedColumns);
         Assert.Empty(settings.SortedColumns);
         Assert.Empty(settings.SummarizedColumns);
+        Assert.False(settings.HideGrandTotals);
         Assert.False(settings.IsPagingEnabled);
         Assert.Equal(50, settings.PageSize);
         Assert.False(settings.IsFirstColumnFixed);
@@ -38,6 +41,7 @@ public class GridVisualizationSettingsFixture
               "GroupedColumns" : [],
               "SortedColumns" : [],
               "SummarizedColumns" : [],
+              "HideGrandTotals" : false,
               "PagedRows" : true,
               "PagedRowsSize" : 25,
               "FontSize" : "Small",
@@ -220,6 +224,49 @@ public class GridVisualizationSettingsFixture
         Assert.Null(sparklineJson["GroupedColumns"]);
         Assert.Null(sparklineJson["SortedColumns"]);
         Assert.Null(sparklineJson["SummarizedColumns"]);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsSerializedAsHideGrandTotals()
+    {
+        // Arrange
+        var settings = new GridVisualizationSettings { HideGrandTotals = true };
+
+        // Act
+        var actualJson = JObject.Parse(settings.ToJsonString());
+
+        // Assert
+        Assert.True(actualJson["HideGrandTotals"].Value<bool>());
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsRead_WhenDeserialized()
+    {
+        // Act
+        var settings = JsonConvert.DeserializeObject<GridVisualizationSettings>("""{ "HideGrandTotals": true }""");
+
+        // Assert
+        Assert.True(settings.HideGrandTotals);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsKept_WhenDocumentIsLoadedAndSaved()
+    {
+        // Arrange
+        var dataSourceItem = new DataSourceItem("Orders", new DataSource())
+            .SetFields(new List<IField> { new TextField("Country"), new NumberField("Freight") });
+        var document = new RdashDocument("Grid");
+        document.Visualizations.Add(new GridVisualization("Orders", dataSourceItem).SetColumns("Country", "Freight"));
+        var json = JObject.Parse(document.ToJsonString());
+        json["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"] = true;
+
+        // Act
+        var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+        // Assert
+        var hideGrandTotals = saved["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"];
+        Assert.NotNull(hideGrandTotals);
+        Assert.True(hideGrandTotals.Value<bool>());
     }
 
     [Fact]
