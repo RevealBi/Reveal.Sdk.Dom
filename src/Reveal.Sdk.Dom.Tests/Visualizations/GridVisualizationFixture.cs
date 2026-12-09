@@ -142,6 +142,7 @@ public class GridVisualizationFixture
                 "GroupedColumns" : [],
                 "SortedColumns" : [],
                 "SummarizedColumns" : [],
+                "HideGrandTotals" : false,
                 "PagedRows" : true,
                 "PagedRowsSize" : 50,
                 "VisualizationColumns" : [],

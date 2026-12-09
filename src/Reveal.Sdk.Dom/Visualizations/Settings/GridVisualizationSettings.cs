@@ -31,6 +31,14 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         public List<GridColumnSummary> SummarizedColumns { get; set; } = new List<GridColumnSummary>();
 
         /// <summary>
+        /// Gets or sets the grid's HideGrandTotals setting. Reveal writes it on every grid, but current grids don't read it:
+        /// Reveal reads it only when migrating a legacy XMLA grid, which it turns into a pivot. It is kept so a load and save doesn't drop it.
+        /// A grid's summary row comes from <see cref="SummarizedColumns"/>.
+        /// </summary>
+        [JsonProperty("HideGrandTotals")]
+        public bool HideGrandTotals { get; set; } = false;
+
+        /// <summary>
         /// Gets or sets whether the grid should have paging enabled. 
         /// Paging is supported only when <c>ProcessDataOnServer</c> is set to <c>true</c> and is not compatible with Data Blending.
         /// Supported data sources include: Athena, BigQuery, MySQL, Oracle, PostgreSQL, SQL Server, and SyBase.
