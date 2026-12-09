@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
 using Reveal.Sdk.Dom.Visualizations.Settings;
 using Reveal.Sdk.Dom.Visualizations.VisualizationSpecs;
@@ -19,6 +22,7 @@ public class PivotVisualizationSettingsFixture
         Assert.Equal(SchemaTypeNames.PivotVisualizationSettingsType, settings.SchemaTypeName);
         Assert.Equal(VisualizationTypes.PIVOT, settings.VisualizationType);
         Assert.Empty(settings.ColumnSettings);
+        Assert.False(settings.HideGrandTotals);
         Assert.Null(settings._visualizationDataSpec);
     }
 
@@ -32,6 +36,7 @@ public class PivotVisualizationSettingsFixture
               "_type" : "PivotVisualizationSettingsType",
               "FontSize" : "Large",
               "VisualizationColumns" : [],
+              "HideGrandTotals" : false,
               "Style" : {
                 "FixedLeftColumns" : false,
                 "TextAlignment" : "Center",
@@ -78,5 +83,48 @@ public class PivotVisualizationSettingsFixture
         // Assert
         Assert.True(settings.ShowGrandTotals);
         Assert.True(settings._visualizationDataSpec.ShowGrandTotals);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsSerializedAsHideGrandTotals()
+    {
+        // Arrange
+        var settings = new PivotVisualizationSettings { HideGrandTotals = true };
+
+        // Act
+        var actualJson = JObject.Parse(settings.ToJsonString());
+
+        // Assert
+        Assert.True(actualJson["HideGrandTotals"].Value<bool>());
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsRead_WhenDeserialized()
+    {
+        // Act
+        var settings = JsonConvert.DeserializeObject<PivotVisualizationSettings>("""{ "HideGrandTotals": true }""");
+
+        // Assert
+        Assert.True(settings.HideGrandTotals);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsKept_WhenDocumentIsLoadedAndSaved()
+    {
+        // Arrange
+        var dataSourceItem = new DataSourceItem("Orders", new DataSource())
+            .SetFields(new List<IField> { new TextField("Country"), new NumberField("Freight") });
+        var document = new RdashDocument("Pivot");
+        document.Visualizations.Add(new PivotVisualization("Orders", dataSourceItem).SetRows("Country").SetValues("Freight"));
+        var json = JObject.Parse(document.ToJsonString());
+        json["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"] = true;
+
+        // Act
+        var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+        // Assert
+        var hideGrandTotals = saved["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"];
+        Assert.NotNull(hideGrandTotals);
+        Assert.True(hideGrandTotals.Value<bool>());
     }
 }

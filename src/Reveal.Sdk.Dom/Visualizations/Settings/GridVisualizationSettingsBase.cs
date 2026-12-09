@@ -16,6 +16,15 @@ namespace Reveal.Sdk.Dom.Visualizations.Settings
         public List<GridColumnSettings> ColumnSettings { get; set; } = new List<GridColumnSettings>();
 
         /// <summary>
+        /// Gets or sets the HideGrandTotals setting that Reveal writes on grid, pivot and sparkline settings. Reveal reads it only when
+        /// migrating a legacy XMLA grid, which it turns into a pivot, so it doesn't show or hide totals: it is kept so a load and save
+        /// doesn't drop it. A grid's summary row comes from <see cref="GridVisualizationSettings.SummarizedColumns"/>, and a pivot's
+        /// totals from <see cref="PivotVisualizationSettings.ShowGrandTotals"/>.
+        /// </summary>
+        [JsonProperty("HideGrandTotals")]
+        public bool HideGrandTotals { get; set; } = false;
+
+        /// <summary>
         /// Gets or sets the alignment of text in a date field.
         /// </summary>
         [JsonIgnore]

@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Core.Constants;
+using Reveal.Sdk.Dom.Data;
 using Reveal.Sdk.Dom.Visualizations;
 using Reveal.Sdk.Dom.Visualizations.Settings;
 using Reveal.Sdk.Dom.Visualizations.VisualizationSpecs;
@@ -19,6 +22,7 @@ public class SparklineVisualizationSettingsFixture
         Assert.Equal(SchemaTypeNames.SparklineVisualizationSettingsType, settings.SchemaTypeName);
         Assert.Equal(VisualizationTypes.SPARKLINE, settings.VisualizationType);
         Assert.Empty(settings.ColumnSettings);
+        Assert.False(settings.HideGrandTotals);
         Assert.Equal(SparklineChartType.Line, settings.ChartType);
         Assert.True(settings.ShowLastTwoValues);
         Assert.True(settings.ShowDifference);
@@ -39,6 +43,7 @@ public class SparklineVisualizationSettingsFixture
               "ShowDifference" : false,
               "FontSize" : "Medium",
               "VisualizationColumns" : [],
+              "HideGrandTotals" : false,
               "Style" : {
                 "FixedLeftColumns" : false,
                 "TextAlignment" : "Inherit",
@@ -177,5 +182,49 @@ public class SparklineVisualizationSettingsFixture
 
         // Assert
         Assert.Equal(expectedOutputType, result);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsSerializedAsHideGrandTotals()
+    {
+        // Arrange
+        var settings = new SparklineVisualizationSettings { HideGrandTotals = true };
+
+        // Act
+        var actualJson = JObject.Parse(settings.ToJsonString());
+
+        // Assert
+        Assert.True(actualJson["HideGrandTotals"].Value<bool>());
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsRead_WhenDeserialized()
+    {
+        // Act
+        var settings = JsonConvert.DeserializeObject<SparklineVisualizationSettings>("""{ "HideGrandTotals": true }""");
+
+        // Assert
+        Assert.True(settings.HideGrandTotals);
+    }
+
+    [Fact]
+    public void HideGrandTotals_IsKept_WhenDocumentIsLoadedAndSaved()
+    {
+        // Arrange
+        var dataSourceItem = new DataSourceItem("Orders", new DataSource())
+            .SetFields(new List<IField> { new DateField("OrderDate"), new TextField("Country"), new NumberField("Freight") });
+        var document = new RdashDocument("Sparkline");
+        document.Visualizations.Add(new SparklineVisualization("Orders", dataSourceItem)
+            .SetDate("OrderDate").SetValue("Freight").SetCategory("Country"));
+        var json = JObject.Parse(document.ToJsonString());
+        json["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"] = true;
+
+        // Act
+        var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
+
+        // Assert
+        var hideGrandTotals = saved["Widgets"][0]["VisualizationSettings"]["HideGrandTotals"];
+        Assert.NotNull(hideGrandTotals);
+        Assert.True(hideGrandTotals.Value<bool>());
     }
 }

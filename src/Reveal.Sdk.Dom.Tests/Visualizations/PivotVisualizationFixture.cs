@@ -183,6 +183,7 @@ public class PivotVisualizationFixture
                                "VisualizationSettings": {
                                  "_type": "PivotVisualizationSettingsType",
                                  "VisualizationColumns": [],
+                                 "HideGrandTotals": false,
                                  "FontSize": "Large",
                                  "Style": {
                                    "FixedLeftColumns": false,
