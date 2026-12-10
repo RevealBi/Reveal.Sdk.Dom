@@ -28,7 +28,8 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
             // Act
             var saved = JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString());
 
-            // Assert: Reveal ignores a field's IsHidden, so the DOM doesn't keep it on either list
+            // Assert: the DOM drops a field's IsHidden from both lists on purpose, even though Reveal hides a row of a
+            // transposed grid whose Fields[].IsHidden is true (see the comment on TabularDataDefinition.Fields)
             var savedDataSpec = saved["Widgets"][0]["DataSpec"];
             Assert.Equal(2, savedDataSpec["Fields"].Count());
             Assert.Equal(2, savedDataSpec["TransposedFields"].Count());

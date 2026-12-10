@@ -18,7 +18,10 @@ namespace Reveal.Sdk.Dom.Visualizations
         [JsonProperty]
         internal bool IsTransposed { get; set; }
 
-        // Neither Fields nor TransposedFields keeps a field's IsHidden: Reveal ignores it, so a load and save drops it on purpose.
+        // Neither Fields nor TransposedFields keeps a field's IsHidden, on purpose. Reveal recomputes TransposedFields[].IsHidden
+        // from the grid columns, and pivots and charts don't use it. On a transposed widget Reveal does filter Fields by
+        // IsHidden before transposing, so a hidden row comes back after a load and save. The editor hides every field in
+        // Fields, which works the same as hiding none, so only hand-written dashboards lose that, and the DOM accepts it.
         // See RevealBi/Reveal.Sdk.Dom#440 and RevealBi/revealbi-dom#73.
         [JsonProperty]
         public List<IField> Fields { get; internal set; } = new List<IField>();
