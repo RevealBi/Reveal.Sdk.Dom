@@ -1,4 +1,5 @@
 ﻿using Moq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Reveal.Sdk.Dom.Visualizations;
 using System.Collections.Generic;
@@ -57,5 +58,35 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             Assert.Equal(expectedJObject, actualJObject);
         }
 
+        [Fact]
+        public void Deserialize_LeavesOutTheRowsAndColumns_WhoseTypeIsUnknown()
+        {
+            var json = """
+                {
+                  "Rows": [
+                    { "_type": "SummarizationFutureFieldType", "FieldName": "CampaignID" },
+                    { "_type": "SummarizationRegularFieldType", "FieldName": "Region" }
+                  ],
+                  "Columns": [ { "_type": "SummarizationFutureFieldType", "FieldName": "CampaignID" } ]
+                }
+                """;
+
+            var summarizationSpec = JsonConvert.DeserializeObject<SummarizationSpec>(json);
+
+            Assert.Equal("Region", Assert.Single(summarizationSpec.Rows).FieldName);
+            Assert.Empty(summarizationSpec.Columns);
+        }
+
+        [Fact]
+        public void Deserialize_KeepsTheValues_WhoseTypeIsUnknown()
+        {
+            var json = """
+                { "Values": [ { "_type": "SummarizationFutureFieldType", "FieldName": "Spend" } ] }
+                """;
+
+            var summarizationSpec = JsonConvert.DeserializeObject<SummarizationSpec>(json);
+
+            Assert.Equal("Spend", Assert.Single(summarizationSpec.Values).FieldName);
+        }
     }
 }

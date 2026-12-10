@@ -84,5 +84,16 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             Assert.Equal(expectedJson.ToString(), outputJson);
         }
 
+        [Fact]
+        public void Deserialize_KeepsTheDataField_WhenItsTypeIsUnknown()
+        {
+            var json = """
+            { "_type": "MeasureColumnSpecType", "SummarizationField": { "_type": "SummarizationFutureFieldType", "FieldName": "Spend" } }
+            """;
+
+            var column = JsonConvert.DeserializeObject<MeasureColumn>(json);
+
+            Assert.Equal("Spend", column.DataField.FieldName);
+        }
     }
 }
