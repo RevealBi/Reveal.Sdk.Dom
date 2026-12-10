@@ -111,8 +111,8 @@ public class SparklineVisualizationFixture
               "Id" : "d23a48c2-1234-4a2b-bd6e-cf4d5f6b1243",
               "Title" : "Sparkline Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "SparklineVisualizationSettingsType",
                 "ChartType" : "Line",

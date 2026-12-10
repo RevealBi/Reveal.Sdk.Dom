@@ -136,8 +136,8 @@ public class CustomVisualizationFixture
               "Id" : "33077d1e-19c5-44fe-b981-6765af3156a8",
               "Title" : "Custom",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "DIYVisualizationSettingsType",
                 "Url" : "https://dl.infragistics.com/reportplus/diy/HelloWorld-Desktop-EN.html",

@@ -22,14 +22,14 @@ public class TimeSeriesVisualizationFixture
         //Assert
         Assert.Equal(ChartType.TimeSeries, visualization.ChartType);
         Assert.Null(visualization.Category);
-        Assert.Equal(0, visualization.ColumnSpan);
+        Assert.Equal(10, visualization.ColumnSpan);
         Assert.Null(visualization.DataDefinition);
         Assert.Null(visualization.Date);
         Assert.Null(visualization.Description);
         Assert.NotNull(visualization.Id);
         Assert.True(visualization.IsTitleVisible);
         Assert.Null(visualization.Linker);
-        Assert.Equal(0, visualization.RowSpan);
+        Assert.Equal(20, visualization.RowSpan);
         Assert.NotNull(visualization.Settings);
         Assert.IsType<TimeSeriesVisualizationSettings>(visualization.Settings);
         Assert.Null(visualization.Title);
@@ -163,8 +163,8 @@ public class TimeSeriesVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "Time Series Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "Annotations" : [],

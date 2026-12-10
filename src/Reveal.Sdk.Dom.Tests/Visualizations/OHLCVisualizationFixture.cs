@@ -29,8 +29,8 @@ public class OHLCVisualizationFixture
         Assert.Empty(ohlcVisualization.Lows);
         Assert.NotNull(ohlcVisualization.Opens);
         Assert.Empty(ohlcVisualization.Opens);
-        Assert.Equal(0, ohlcVisualization.ColumnSpan);
-        Assert.Equal(0, ohlcVisualization.RowSpan);
+        Assert.Equal(10, ohlcVisualization.ColumnSpan);
+        Assert.Equal(20, ohlcVisualization.RowSpan);
         Assert.Null(ohlcVisualization.Description);
         Assert.NotNull(ohlcVisualization.Labels);
         Assert.Empty(ohlcVisualization.Labels);
@@ -110,8 +110,8 @@ public class OHLCVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "OHLC Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "SampleSchema",
                 "LeftAxisLogarithmic" : false,

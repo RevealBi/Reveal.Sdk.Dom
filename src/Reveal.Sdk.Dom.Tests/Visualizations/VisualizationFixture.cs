@@ -123,6 +123,39 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
+        public void Constructor_SizesTheVisualization10ColumnsBy20Rows_WhenConstructed()
+        {
+            var visualization = new Mock<Visualization>("testTitle", null) { CallBase = true }.Object;
+
+            Assert.Equal(10, visualization.ColumnSpan);
+            Assert.Equal(20, visualization.RowSpan);
+        }
+
+        [Fact]
+        public void Save_WritesTheDefaultSize_ForANewVisualization()
+        {
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes"));
+
+            var widget = JObject.Parse(document.ToJsonString())["Widgets"][0];
+
+            Assert.Equal(10, widget["ColumnSpan"].Value<int>());
+            Assert.Equal(20, widget["RowSpan"].Value<int>());
+        }
+
+        [Fact]
+        public void Load_KeepsTheSizeOfAVisualization()
+        {
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = 60, RowSpan = 30 });
+
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            Assert.Equal(60, loaded.Visualizations[0].ColumnSpan);
+            Assert.Equal(30, loaded.Visualizations[0].RowSpan);
+        }
+
+        [Fact]
         public void FilterBindings_EqualDataDefinitionBindings_WhenUsed()
         {
             // Arrange
