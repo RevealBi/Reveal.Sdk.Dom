@@ -150,7 +150,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = jObject["Widgets"].FirstOrDefault()["DataSpec"]["DataSourceItem"];
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

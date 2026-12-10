@@ -68,6 +68,6 @@ public class KpiTargetVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 }

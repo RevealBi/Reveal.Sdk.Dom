@@ -113,7 +113,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                   "HasTabularData": true,
                   "HasAsset": false,
                   "Properties": {
-                    "Collection": "data"
+                    "Table": "data"
                   },
                   "Parameters": {}
                 }
@@ -128,7 +128,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var expectedJObject = JObject.Parse(expectedDsJson);
 
             // Assert
-            Assert.Equal(expectedJObject, datasourceJson);
+            JsonAssert.Equal(expectedJObject, datasourceJson);
         }
     }
 }

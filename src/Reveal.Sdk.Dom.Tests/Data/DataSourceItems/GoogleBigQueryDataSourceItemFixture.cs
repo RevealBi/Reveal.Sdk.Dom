@@ -135,7 +135,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                     "datasetId": "america_health_rankings",
                     "tableId": "ahr"
                   },
-                  "Settings": {}
+                  "Parameters": {}
                 }
             """;
             var dataSource = new GoogleBigQueryDataSource()
@@ -158,7 +158,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

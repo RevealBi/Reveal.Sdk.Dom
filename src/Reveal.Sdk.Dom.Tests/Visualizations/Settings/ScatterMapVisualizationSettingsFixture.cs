@@ -76,7 +76,7 @@ public class ScatterMapVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 
     [Fact]
@@ -112,8 +112,8 @@ public class ScatterMapVisualizationSettingsFixture
         var roundTripJson = RdashDocument.LoadFromJson(json).ToJsonString();
 
         // Assert
-        Assert.Equal(expected, JObject.Parse(json)["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"]);
-        Assert.Equal(expected, JObject.Parse(roundTripJson)["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"]);
+        JsonAssert.Equal(expected, JObject.Parse(json)["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"]);
+        JsonAssert.Equal(expected, JObject.Parse(roundTripJson)["Widgets"][0]["VisualizationSettings"]["ZoomRectangle"]);
     }
 
     [Fact]

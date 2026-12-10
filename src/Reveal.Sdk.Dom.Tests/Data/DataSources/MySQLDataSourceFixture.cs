@@ -108,7 +108,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var expectedJObject = JObject.Parse(expectedJson);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

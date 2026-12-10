@@ -132,7 +132,7 @@ namespace Reveal.Sdk.Dom.Tests
             var json = JObject.Parse(document.ToJsonString());
             var settings = json["Widgets"][0]["DataSpec"]["Fields"][0]["Settings"];
             Assert.Equal(4, (int)settings["DateFiscalYearStartMonth"]);
-            Assert.Equal(settings, JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString())["Widgets"][0]["DataSpec"]["Fields"][0]["Settings"]);
+            JsonAssert.Equal(settings, JObject.Parse(RdashDocument.LoadFromJson(json.ToString()).ToJsonString())["Widgets"][0]["DataSpec"]["Fields"][0]["Settings"]);
             Assert.Null(typeof(DateTimeFilter).GetProperty("DateFiscalYearStartMonth"));
         }
 
@@ -200,7 +200,7 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Equal("Fiscal 2026", (string)element["DrillDownMembers"][0]["Caption"]);
             Assert.Equal("Q1", (string)element["DrillDownMembers"][1]["Caption"]);
             var once = json.DeepClone(); ModernDocumentWriter.Prepare(json);
-            Assert.Equal(once, json);
+            JsonAssert.Equal(once, json);
         }
 
         private static DataSourceItem DataSource() => new DataSourceItemFactory().Create(DataSourceType.REST, "", "")

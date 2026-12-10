@@ -110,7 +110,7 @@ public class GaugeVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
     
     private class TestGaugeVisualizationSettings : GaugeVisualizationSettings<TestBand>
@@ -178,6 +178,6 @@ public class GaugeVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 }

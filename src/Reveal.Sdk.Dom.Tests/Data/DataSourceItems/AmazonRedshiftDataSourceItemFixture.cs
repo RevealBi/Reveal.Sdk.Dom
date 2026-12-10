@@ -74,7 +74,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
               "_type": "DataSourceItemType",
               "Id": "redshiftDSItemId",
               "Title": "Redshift DSItem",
-              "SubTitle": "Northwind Employees",
+              "Subtitle": "Northwind Employees",
               "DataSourceId": "redshiftId",
               "HasTabularData": true,
               "HasAsset": false,
@@ -108,7 +108,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

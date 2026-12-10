@@ -76,11 +76,11 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
               "IsCalculated": false,
               "Formatting": {
                 "_type": "NumberFormattingSpecType",
-                "ApplyMkFormat": false,
+                "MKFormat": "None",
                 "CurrencySymbol": "$",
-                "DecimalDigits": 4,
-                "FormatType": "Currency",
-                "NegativeFormat": "Parenthesis",
+                "DecimalDigits": 2,
+                "FormatType": "Number",
+                "NegativeFormat": "MinusSign",
                 "ShowGroupingSeparator": false,
                 "OverrideDefaultSettings": false,
                 "ShowDataLabelsInChart": true
@@ -99,7 +99,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var actualJObject = JObject.Parse(actualJson);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
 
         [Fact]

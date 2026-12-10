@@ -190,7 +190,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = jObject["DataSources"].FirstOrDefault();
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

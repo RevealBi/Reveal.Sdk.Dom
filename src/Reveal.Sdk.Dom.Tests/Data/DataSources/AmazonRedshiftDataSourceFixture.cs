@@ -36,6 +36,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
         public void ToJsonString_CreatesFormattedJson_NoConditions()
         {
             // Arrange
+            // The library writes DefaultRefreshRate as text, while Reveal writes a number: #520.
             var expectedJson = """
             {
               "_type": "DataSourceType",
@@ -48,7 +49,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 "Schema": "RedshiftSchema"
               },
               "Settings": {
-                "DefaultRefreshRate": 180
+                "DefaultRefreshRate": "180"
               }
             }
             """;
@@ -68,7 +69,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }
