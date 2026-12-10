@@ -69,7 +69,6 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
         public void ToJsonString_CreatesFormattedJson_NoConditions()
         {
             // Arrange
-            // The library writes DefaultRefreshRate as text, while Reveal writes a number: #520.
             var expectedJson = """
             {
               "_type": "DataSourceType",
@@ -87,7 +86,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 "Schema": "TPCDS_SF100TCL"
               },
               "Settings": {
-                "DefaultRefreshRate": "180"
+                "DefaultRefreshRate": 180
               }
             }
             """;
@@ -103,7 +102,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Account = "pqwkobs-xb90908",
                 Warehouse = "COMPUTE_WH",
                 Schema = "TPCDS_SF100TCL",
-                DefaultRefreshRate = "180"
+                DefaultRefreshRate = 180
             };
             var expectedJObject = JObject.Parse(expectedJson);
 

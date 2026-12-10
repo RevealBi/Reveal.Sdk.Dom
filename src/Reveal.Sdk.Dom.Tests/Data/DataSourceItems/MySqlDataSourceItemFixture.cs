@@ -48,7 +48,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
         public void Constructor_CopiesAllSettings_WhenDataSourceIsGeneric()
         {
             // Arrange
-            var dataSource = new DataSource { DefaultRefreshRate = "120" };
+            var dataSource = new DataSource { DefaultRefreshRate = 120 };
             dataSource.Settings["CustomSetting"] = "value";
 
             // Act
@@ -119,7 +119,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                 Host = "mysqlserver.local",
                 Port = 3306,
                 Database = "northwind",
-                DefaultRefreshRate = "120",
+                DefaultRefreshRate = 120,
             };
 
             var dataSourceItems = new MySqlDataSourceItem("DB Test", dataSource)

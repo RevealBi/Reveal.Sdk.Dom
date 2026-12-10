@@ -44,7 +44,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
         public void Constructor_CopiesSettings_ToResourceItemDataSource()
         {
             // Arrange
-            var dataSource = new DataSource { DefaultRefreshRate = "120" };
+            var dataSource = new DataSource { DefaultRefreshRate = 120 };
             dataSource.Settings["CustomSetting"] = "value";
 
             // Act
@@ -488,7 +488,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             {
                 Id = "Json",
                 Title = "Json DS",
-                DefaultRefreshRate = "120",
+                DefaultRefreshRate = 120,
                 Subtitle = "Excel2Json"
             };
 
