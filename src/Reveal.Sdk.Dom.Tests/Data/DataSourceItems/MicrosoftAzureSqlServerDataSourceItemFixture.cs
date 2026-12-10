@@ -6,6 +6,21 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
 {
     public class MicrosoftAzureSqlServerDataSourceItemFixture
     {
+        [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new DataSourceItem[]
+            {
+                new MicrosoftAzureSqlServerDataSourceItem("Orders"),
+                new MicrosoftAzureSqlServerDataSourceItem("Orders", new MicrosoftAzureSqlServerDataSource()),
+                new MicrosoftAzureSqlServerDataSourceItem("Orders", new DataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(((IProcessDataOnServer)item).ProcessDataOnServer));
+        }
+
         [Theory]
         [InlineData("DS Title", "DS Item Title", "DS Title", "DS Item Title")]
         [InlineData(null, "DS Item Title", "DS Item Title", "DS Item Title")]
