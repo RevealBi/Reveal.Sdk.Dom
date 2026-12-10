@@ -11,6 +11,7 @@ using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests.Core.Utilities
 {
+    [Collection(TraceCollection.Name)]
     public class RdashDocumentValidatorFixture
     {
         private class DebugOutputListener : TraceListener
