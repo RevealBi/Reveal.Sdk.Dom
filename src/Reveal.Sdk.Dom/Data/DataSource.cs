@@ -51,11 +51,11 @@ namespace Reveal.Sdk.Dom.Data
         /// </summary>
         public string Subtitle { get; set; }
 
-        [JsonIgnore]
         /// <summary>
         /// The default refresh rate for the cached data accessed by this data source, in minutes.
         /// It is written as a number, as Reveal writes it. Text such as "180" in a loaded document is read as that number, and text that isn't a number as null.
         /// </summary>
+        [JsonIgnore]
         public int? DefaultRefreshRate
         {
             get => int.TryParse(Convert.ToString(Settings.GetValue<object>("DefaultRefreshRate"), CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) ? minutes : (int?)null;
