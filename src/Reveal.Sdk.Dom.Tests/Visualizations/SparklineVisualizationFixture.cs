@@ -120,6 +120,7 @@ public class SparklineVisualizationFixture
                 "ShowLastTwoValues" : false,
                 "ShowDifference" : true,
                 "VisualizationColumns" : [],
+                "HideGrandTotals" : false,
                 "FontSize" : "Small",
                 "Style" : {
                   "FixedLeftColumns" : false,

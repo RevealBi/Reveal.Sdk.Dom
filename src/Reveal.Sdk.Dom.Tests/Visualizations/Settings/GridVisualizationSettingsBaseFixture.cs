@@ -16,6 +16,7 @@ public class GridVisualizationSettingsBaseFixture
 
         // Assert
         Assert.Empty(settings.ColumnSettings);
+        Assert.False(settings.HideGrandTotals);
         Assert.Equal(FontSize.Small, settings.FontSize);
         Assert.NotNull(settings.Style);
         Assert.Equal(default(Alignment), settings.DateFieldAlignment);
@@ -80,6 +81,7 @@ public class GridVisualizationSettingsBaseFixture
               "_type" : null,
               "FontSize" : "Large",
               "VisualizationColumns": [],
+              "HideGrandTotals": false,
               "Style" : {
                 "FixedLeftColumns" : false,
                 "TextAlignment" : "Left",
