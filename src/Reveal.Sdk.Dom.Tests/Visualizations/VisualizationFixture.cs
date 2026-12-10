@@ -125,8 +125,10 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         [Fact]
         public void Constructor_SizesTheVisualization10ColumnsBy20Rows_WhenConstructed()
         {
+            // Act
             var visualization = new Mock<Visualization>("testTitle", null) { CallBase = true }.Object;
 
+            // Assert
             Assert.Equal(10, visualization.ColumnSpan);
             Assert.Equal(20, visualization.RowSpan);
         }
@@ -134,25 +136,33 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         [Fact]
         public void Save_WritesTheDefaultSize_ForANewVisualization()
         {
+            // Arrange
             var document = new RdashDocument("Sales");
             document.Visualizations.Add(new TextBoxVisualization("Notes"));
 
+            // Act
             var widget = JObject.Parse(document.ToJsonString())["Widgets"][0];
 
+            // Assert
             Assert.Equal(10, widget["ColumnSpan"].Value<int>());
             Assert.Equal(20, widget["RowSpan"].Value<int>());
         }
 
-        [Fact]
-        public void Load_KeepsTheSizeOfAVisualization()
+        [Theory]
+        [InlineData(60, 30)]
+        [InlineData(0, 0)]
+        public void Load_KeepsTheSizeOfAVisualization(int columnSpan, int rowSpan)
         {
+            // Arrange: 0 is the size dashboards saved before the default existed have
             var document = new RdashDocument("Sales");
-            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = 60, RowSpan = 30 });
+            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = columnSpan, RowSpan = rowSpan });
 
+            // Act
             var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
 
-            Assert.Equal(60, loaded.Visualizations[0].ColumnSpan);
-            Assert.Equal(30, loaded.Visualizations[0].RowSpan);
+            // Assert
+            Assert.Equal(columnSpan, loaded.Visualizations[0].ColumnSpan);
+            Assert.Equal(rowSpan, loaded.Visualizations[0].RowSpan);
         }
 
         [Fact]
