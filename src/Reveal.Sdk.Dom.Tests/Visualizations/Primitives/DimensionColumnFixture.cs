@@ -90,6 +90,19 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
         }
 
         [Fact]
+        public void Deserialize_SkipsTheDataField_WhenItHasNoType()
+        {
+            var json = """
+            { "_type": "DimensionColumnSpecType", "SummarizationField": { "FieldName": "CampaignID" } }
+            """;
+
+            var column = JsonConvert.DeserializeObject<DimensionColumn>(json);
+
+            Assert.NotNull(column);
+            Assert.Null(column.DataField);
+        }
+
+        [Fact]
         public void Load_LoadsTheVisualizationWithoutTheDataField_WhenItsTypeIsUnknown()
         {
             var document = new RdashDocument("Marketing");

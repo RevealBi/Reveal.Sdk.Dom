@@ -12,7 +12,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
         protected string Selector { get; private set; }
 
         /// <summary>
-        /// Reads a value of a type missing from <see cref="TypeMap"/> as <c>null</c> instead of failing.
+        /// Reads a value without a type, or of a type missing from <see cref="TypeMap"/>, as <c>null</c> instead of failing.
         /// </summary>
         protected bool SkipUnknownTypes { get; set; }
 
@@ -29,7 +29,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
             string key = jObject[Selector]?.Value<string>() ?? string.Empty;
 
             if (string.IsNullOrEmpty(key))
-                return (T)Activator.CreateInstance(typeof(T), true);
+                return SkipUnknownTypes ? null : (T)Activator.CreateInstance(typeof(T), true);
 
             if (TypeMap.TryGetValue(jObject[Selector].Value<string>(), out Type target))
             {
