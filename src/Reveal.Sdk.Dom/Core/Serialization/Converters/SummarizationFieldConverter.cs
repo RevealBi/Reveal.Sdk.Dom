@@ -25,9 +25,11 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
             if (objectType != typeof(NumberDataField))
                 return base.ReadJson(reader, objectType, existingValue, hasExistingValue, serializer);
 
-            // Reveal reads a measure's field as a value field whatever its type, so it is never skipped.
+            // Reveal reads a measure's field as a value field whatever its type, so it is never skipped,
+            // and saves it with the value field's type.
             var field = new NumberDataField();
             serializer.Populate(JObject.Load(reader).CreateReader(), field);
+            field.SchemaTypeName = SchemaTypeNames.SummarizationValueFieldType;
             return field;
         }
     }

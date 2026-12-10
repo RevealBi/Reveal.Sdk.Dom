@@ -1,6 +1,7 @@
 ﻿using Moq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Visualizations;
 using System.Collections.Generic;
 using Xunit;
@@ -87,6 +88,19 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var summarizationSpec = JsonConvert.DeserializeObject<SummarizationSpec>(json);
 
             Assert.Equal("Spend", Assert.Single(summarizationSpec.Values).FieldName);
+        }
+
+        [Fact]
+        public void Serialize_WritesTheValueFieldType_ForValuesWhoseLoadedTypeIsUnknown()
+        {
+            var json = """
+                { "Values": [ { "_type": "SummarizationFutureFieldType", "FieldName": "Spend" } ] }
+                """;
+            var summarizationSpec = JsonConvert.DeserializeObject<SummarizationSpec>(json);
+
+            var saved = JObject.Parse(JsonConvert.SerializeObject(summarizationSpec));
+
+            Assert.Equal(SchemaTypeNames.SummarizationValueFieldType, (string)saved["Values"][0]["_type"]);
         }
     }
 }
