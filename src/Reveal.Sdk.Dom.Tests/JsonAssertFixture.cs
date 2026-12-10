@@ -17,6 +17,26 @@ namespace Reveal.Sdk.Dom.Tests
         }
 
         [Fact]
+        public void Equal_Fails_WhenTheActualJsonHasAnExtraProperty()
+        {
+            var expected = JObject.Parse("""{ "Properties": { "Table": "data" } }""");
+            var actual = JObject.Parse("""{ "Properties": { "Table": "data", "Schema": "dbo" } }""");
+
+            var exception = Assert.Throws<FailException>(() => JsonAssert.Equal(expected, actual));
+            Assert.Contains("$.Properties.Schema is not expected", exception.Message);
+        }
+
+        [Fact]
+        public void Equal_Fails_WhenAnArrayHasAnotherLength()
+        {
+            var expected = JObject.Parse("""{ "Items": [ 1, 2 ] }""");
+            var actual = JObject.Parse("""{ "Items": [ 1 ] }""");
+
+            var exception = Assert.Throws<FailException>(() => JsonAssert.Equal(expected, actual));
+            Assert.Contains("$.Items is an array of 1 items instead of an array of 2 items", exception.Message);
+        }
+
+        [Fact]
         public void Equal_Fails_WhenAValueDiffers()
         {
             var expected = JObject.Parse("""{ "Items": [ { "Id": "a" } ] }""");
