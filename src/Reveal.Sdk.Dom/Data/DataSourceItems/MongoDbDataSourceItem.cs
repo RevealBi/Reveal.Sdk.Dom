@@ -7,7 +7,9 @@ namespace Reveal.Sdk.Dom.Data
     {
         public MongoDbDataSourceItem(string title, DataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         [JsonIgnore]
         public string Collection

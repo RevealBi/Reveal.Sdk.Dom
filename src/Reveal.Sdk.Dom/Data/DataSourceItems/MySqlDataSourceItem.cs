@@ -13,11 +13,15 @@ namespace Reveal.Sdk.Dom.Data
 
         public MySqlDataSourceItem(string title, MySqlDataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         public MySqlDataSourceItem(string title, DataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         [JsonIgnore]
         public bool ProcessDataOnServer

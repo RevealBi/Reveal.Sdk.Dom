@@ -11,6 +11,19 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
 {
     public class MongoDbDataSourceItemFixture
     {
+        [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new DataSourceItem[]
+            {
+                new MongoDbDataSourceItem("Orders", new MongoDBDataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(((IProcessDataOnServer)item).ProcessDataOnServer));
+        }
+
         [Theory]
         [InlineData("Test Item")]
         [InlineData(null)]
@@ -113,7 +126,8 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                   "HasTabularData": true,
                   "HasAsset": false,
                   "Properties": {
-                    "Collection": "data"
+                    "Table": "data",
+                    "ServerAggregation": true
                   },
                   "Parameters": {}
                 }
@@ -128,7 +142,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var expectedJObject = JObject.Parse(expectedDsJson);
 
             // Assert
-            Assert.Equal(expectedJObject, datasourceJson);
+            Assert.True(JToken.DeepEquals(expectedJObject, datasourceJson), datasourceJson.ToString());
         }
     }
 }

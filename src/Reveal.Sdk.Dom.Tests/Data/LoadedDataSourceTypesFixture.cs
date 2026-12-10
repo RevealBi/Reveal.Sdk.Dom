@@ -249,6 +249,16 @@ namespace Reveal.Sdk.Dom.Tests.Data
         }
 
         [Fact]
+        public void LoadFromJson_DoesNotAddServerAggregation_ToAnItemSavedWithoutIt()
+        {
+            var loaded = RdashDocument.LoadFromJson(CreateDashboard(CreateWidget("a", "orders", "sql", Field("Region", "String"))).ToString());
+
+            var item = Assert.IsType<MicrosoftSqlServerDataSourceItem>(ItemOf(loaded, 0));
+            Assert.False(item.ProcessDataOnServer);
+            Assert.Null(JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"]["ServerAggregation"]);
+        }
+
+        [Fact]
         public void ToJsonString_WritesBuiltDashboardAsItWasRead()
         {
             var json = CreateSqlDocument().ToJsonString();

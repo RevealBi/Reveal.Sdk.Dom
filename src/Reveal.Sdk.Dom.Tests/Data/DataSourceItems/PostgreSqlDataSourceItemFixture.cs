@@ -7,6 +7,22 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
 {
     public class PostgreSqlDataSourceItemFixture
     {
+        [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new DataSourceItem[]
+            {
+                new PostgreSqlDataSourceItem("Orders", "Orders", new PostgreSQLDataSource()),
+                new PostgreSqlDataSourceItem("Orders", "Orders", new DataSource()),
+                new PostgreSqlDataSourceItem("Orders", new PostgreSQLDataSource()),
+                new PostgreSqlDataSourceItem("Orders", new DataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(((IProcessDataOnServer)item).ProcessDataOnServer));
+        }
+
         [Theory]
         [InlineData("DS Item Title", "DS Item Title", "DS Title", "DS Title")]
         [InlineData("DS Item Title", "DS Item Title", null, "DS Item Title")]
