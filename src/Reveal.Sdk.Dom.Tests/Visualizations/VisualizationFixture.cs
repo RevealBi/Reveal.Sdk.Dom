@@ -165,6 +165,28 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
             Assert.Equal(rowSpan, loaded.Visualizations[0].RowSpan);
         }
 
+        [Theory]
+        [InlineData(true, true, 0, 0)]
+        [InlineData(true, false, 0, 30)]
+        [InlineData(false, true, 60, 0)]
+        public void Load_ReadsAMissingSizeAs0_LikeReveal(bool removeColumnSpan, bool removeRowSpan, int expectedColumnSpan, int expectedRowSpan)
+        {
+            // Arrange
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = 60, RowSpan = 30 });
+            var json = JObject.Parse(document.ToJsonString());
+            var widget = (JObject)json["Widgets"][0];
+            if (removeColumnSpan) widget.Remove("ColumnSpan");
+            if (removeRowSpan) widget.Remove("RowSpan");
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            // Assert
+            Assert.Equal(expectedColumnSpan, loaded.Visualizations[0].ColumnSpan);
+            Assert.Equal(expectedRowSpan, loaded.Visualizations[0].RowSpan);
+        }
+
         [Fact]
         public void FilterBindings_EqualDataDefinitionBindings_WhenUsed()
         {
