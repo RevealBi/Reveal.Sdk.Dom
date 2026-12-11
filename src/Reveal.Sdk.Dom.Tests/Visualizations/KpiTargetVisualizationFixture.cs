@@ -134,8 +134,8 @@ public class KpiTargetVisualizationFixture
               "Id" : "33077d1e-19c5-44fe-b981-6765af3156a6",
               "Title" : "KPI vs Target",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "IndicatorTargetVisualizationSettingsType",
                 "DifferenceMode" : "ValueAndPercentage",

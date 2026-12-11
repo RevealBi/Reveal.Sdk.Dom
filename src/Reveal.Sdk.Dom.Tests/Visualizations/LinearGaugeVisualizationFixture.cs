@@ -61,8 +61,8 @@ public class LinearGaugeVisualizationFixture
               "Id" : "6f72810e-cc44-4a80-90ad-4b9c9162d44b",
               "Title" : "Linear Gauge",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "GaugeVisualizationSettingsType",
                 "ViewType" : "Linear",

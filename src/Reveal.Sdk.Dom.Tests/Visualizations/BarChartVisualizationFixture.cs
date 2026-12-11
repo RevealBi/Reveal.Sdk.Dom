@@ -22,7 +22,7 @@ public class BarChartVisualizationFixture
         // Assert
         Assert.Equal(ChartType.Bar, barChartVisualization.ChartType);
         Assert.Null(barChartVisualization.Category);
-        Assert.Equal(0, barChartVisualization.ColumnSpan);
+        Assert.Equal(10, barChartVisualization.ColumnSpan);
         Assert.Null(barChartVisualization.DataDefinition);
         Assert.Null(barChartVisualization.Description);
         Assert.NotNull(barChartVisualization.Id);
@@ -30,7 +30,7 @@ public class BarChartVisualizationFixture
         Assert.NotNull(barChartVisualization.Labels);
         Assert.Empty(barChartVisualization.Labels);
         Assert.Null(barChartVisualization.Linker);
-        Assert.Equal(0, barChartVisualization.RowSpan);
+        Assert.Equal(20, barChartVisualization.RowSpan);
         Assert.NotNull(barChartVisualization.Settings);
         Assert.IsType<BarChartVisualizationSettings>(barChartVisualization.Settings);
         Assert.Null(barChartVisualization.Title);
@@ -111,8 +111,8 @@ public class BarChartVisualizationFixture
               "Id" : "c24cc878-6032-48ce-a94f-de00467e47dc",
               "Title" : "Bar",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "CategoryAxisGap": 0.4,

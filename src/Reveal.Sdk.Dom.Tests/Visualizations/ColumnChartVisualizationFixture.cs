@@ -21,7 +21,7 @@ public class ColumnChartVisualizationFixture
 
         Assert.Equal(ChartType.Column, columnChartVisualization.ChartType);
         Assert.Null(columnChartVisualization.Category);
-        Assert.Equal(0, columnChartVisualization.ColumnSpan);
+        Assert.Equal(10, columnChartVisualization.ColumnSpan);
         Assert.Null(columnChartVisualization.DataDefinition);
         Assert.Null(columnChartVisualization.Description);
         Assert.NotNull(columnChartVisualization.Id);
@@ -29,7 +29,7 @@ public class ColumnChartVisualizationFixture
         Assert.NotNull(columnChartVisualization.Labels);
         Assert.Empty(columnChartVisualization.Labels);
         Assert.Null(columnChartVisualization.Linker);
-        Assert.Equal(0, columnChartVisualization.RowSpan);
+        Assert.Equal(20, columnChartVisualization.RowSpan);
         Assert.NotNull(columnChartVisualization.Settings);
         Assert.IsType<ColumnChartVisualizationSettings>(columnChartVisualization.Settings);
         Assert.Null(columnChartVisualization.Title);
@@ -110,8 +110,8 @@ public class ColumnChartVisualizationFixture
               "Id" : "439a95a0-08d4-4e75-8ae8-485f55c80d22",
               "Title" : "Column",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "CategoryAxisGap": 0.4,

@@ -30,8 +30,8 @@ public class AreaChartVisualizationFixture
         Assert.Null(areaChartVisualization.Linker);
         Assert.NotNull(areaChartVisualization.Labels);
         Assert.Empty(areaChartVisualization.Labels);
-        Assert.Equal(0, areaChartVisualization.ColumnSpan);
-        Assert.Equal(0, areaChartVisualization.RowSpan);
+        Assert.Equal(10, areaChartVisualization.ColumnSpan);
+        Assert.Equal(20, areaChartVisualization.RowSpan);
         Assert.True(areaChartVisualization.IsTitleVisible);
         Assert.NotNull(areaChartVisualization.Settings);
         Assert.IsType<AreaChartVisualizationSettings>(areaChartVisualization.Settings);
@@ -110,8 +110,8 @@ public class AreaChartVisualizationFixture
               "Id" : "1777ee80-cc7f-488f-b531-53ec92044f3c",
               "Title" : "Area",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "Annotations" : [],

@@ -113,8 +113,8 @@ public class CategoryVisualizationBaseFixture
               "Id" : "6f29dedb-c353-42ba-aea0-577af7409dcf",
               "Title" : "Test Title",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "ChartType" : "Column",

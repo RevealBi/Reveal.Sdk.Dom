@@ -135,8 +135,8 @@ public class GridVisualizationFixture
               "Id" : "f4aec0ff-a73f-4797-840d-6553be4fddee",
               "Title" : "Grid",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "GridVisualizationSettingsType",
                 "GroupedColumns" : [],

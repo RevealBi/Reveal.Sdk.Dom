@@ -20,7 +20,7 @@ public class LineChartVisualizationFixture
 
         Assert.Equal(ChartType.Line, lineChartVisualization.ChartType);
         Assert.Null(lineChartVisualization.Category);
-        Assert.Equal(0, lineChartVisualization.ColumnSpan);
+        Assert.Equal(10, lineChartVisualization.ColumnSpan);
         Assert.Null(lineChartVisualization.DataDefinition);
         Assert.Null(lineChartVisualization.Description);
         Assert.NotNull(lineChartVisualization.Id);
@@ -28,7 +28,7 @@ public class LineChartVisualizationFixture
         Assert.NotNull(lineChartVisualization.Labels);
         Assert.Empty(lineChartVisualization.Labels);
         Assert.Null(lineChartVisualization.Linker);
-        Assert.Equal(0, lineChartVisualization.RowSpan);
+        Assert.Equal(20, lineChartVisualization.RowSpan);
         Assert.NotNull(lineChartVisualization.Settings);
         Assert.IsType<LineChartVisualizationSettings>(lineChartVisualization.Settings);
         Assert.Null(lineChartVisualization.Title);
@@ -108,8 +108,8 @@ public class LineChartVisualizationFixture
               "Id" : "95c27125-ed73-4770-ac41-c52a27900a8a",
               "Title" : "Line Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "Annotations" : [],

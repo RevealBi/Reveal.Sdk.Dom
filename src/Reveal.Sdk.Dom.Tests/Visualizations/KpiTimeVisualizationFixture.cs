@@ -116,8 +116,8 @@ public class KpiTimeVisualizationFixture
               "Id" : "a12345c6-7b8d-90e1-2345-6789fghijklm",
               "Title" : "KPI Time",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "IndicatorVisualizationSettingsType",
                 "DifferenceMode" : "ValueAndPercentage",

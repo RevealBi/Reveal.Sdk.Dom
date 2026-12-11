@@ -113,8 +113,8 @@ public class ScatterVisualizationFixture
                 "Id": "bf34a18c-21fc-4d4e-bb22-dc123f8c00de",
                 "Title": "Scatter Visualization",
                 "IsTitleVisible": true,
-                "ColumnSpan": 0,
-                "RowSpan": 0,
+                "ColumnSpan": 10,
+                "RowSpan": 20,
                 "VisualizationSettings": {
                   "_type": "ChartVisualizationSettingsType",
                   "RightAxisLogarithmic": false,

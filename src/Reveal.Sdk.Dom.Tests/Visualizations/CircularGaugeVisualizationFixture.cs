@@ -61,8 +61,8 @@ public class CircularGaugeVisualizationFixture
               "Id" : "c46b1e2f-9e71-4d98-b862-6d0b5b0c78b8",
               "Title" : "Circular Gauge",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "GaugeVisualizationSettingsType",
                 "ViewType" : "Circular",
