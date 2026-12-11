@@ -3,7 +3,7 @@ using Reveal.Sdk.Dom.Core.Extensions;
 
 namespace Reveal.Sdk.Dom.Data
 {
-    public class OracleDataSource : HostDataSource
+    public class OracleDataSource : ProcessDataSource
     {
         public OracleDataSource()
         {
