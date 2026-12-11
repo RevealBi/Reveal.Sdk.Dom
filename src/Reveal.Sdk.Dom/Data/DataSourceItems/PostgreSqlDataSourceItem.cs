@@ -7,11 +7,15 @@ namespace Reveal.Sdk.Dom.Data
     {
         public PostgreSqlDataSourceItem(string title, PostgreSQLDataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         public PostgreSqlDataSourceItem(string title, DataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         public PostgreSqlDataSourceItem(string title, string table, PostgreSQLDataSource dataSource) :
            this(title, dataSource)

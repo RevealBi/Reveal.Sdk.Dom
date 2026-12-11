@@ -13,6 +13,21 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
 {
     public class MySqlDataSourceItemFixture
     {
+        [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new DataSourceItem[]
+            {
+                new MySqlDataSourceItem("Orders", "Orders", new MySqlDataSource()),
+                new MySqlDataSourceItem("Orders", new MySqlDataSource()),
+                new MySqlDataSourceItem("Orders", new DataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(((IProcessDataOnServer)item).ProcessDataOnServer));
+        }
+
         [Theory]
         [InlineData("Test Item")]
         [InlineData(null)]
@@ -105,7 +120,9 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                   "DataSourceId": "mySqlId",
                   "HasTabularData": true,
                   "HasAsset": false,
-                  "Properties": {},
+                  "Properties": {
+                    "ServerAggregation": true
+                  },
                   "Parameters": {}
                 }
                 """;

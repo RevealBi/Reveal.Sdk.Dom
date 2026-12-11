@@ -265,6 +265,26 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.Equal(json, RdashDocument.LoadFromJson(json).ToJsonString());
         }
 
+        [Theory]
+        [InlineData(DataSourceProvider.MicrosoftSqlServer, typeof(MicrosoftSqlServerDataSourceItem))]
+        [InlineData(DataSourceProvider.MicrosoftAzureSqlServer, typeof(MicrosoftAzureSqlServerDataSourceItem))]
+        [InlineData(DataSourceProvider.MicrosoftAzureSynapseAnalytics, typeof(MicrosoftAzureSynapseAnalyticsDataSourceItem))]
+        [InlineData(DataSourceProvider.MySQL, typeof(MySqlDataSourceItem))]
+        [InlineData(DataSourceProvider.PostgreSQL, typeof(PostgreSqlDataSourceItem))]
+        [InlineData(DataSourceProvider.Snowflake, typeof(SnowflakeDataSourceItem))]
+        [InlineData(DataSourceProvider.MongoDB, typeof(MongoDbDataSourceItem))]
+        public void LoadFromJson_DoesNotAddServerAggregation_ToAnItemSavedWithoutIt(string provider, Type itemType)
+        {
+            var json = CreateDashboard(CreateWidget("a", "orders", "sql", Field("Region", "String")));
+            json["DataSources"][0]["Provider"] = provider;
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            var item = ItemOf(loaded, 0);
+            Assert.IsType(itemType, item);
+            Assert.False(((IProcessDataOnServer)item).ProcessDataOnServer);
+            Assert.Null(JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"]["ServerAggregation"]);
+        }
+
         [Fact]
         public void LoadFromJson_GivesItemItsJoins_SoAVisualizationAddedOnItWritesTheSameAdditionalTables()
         {

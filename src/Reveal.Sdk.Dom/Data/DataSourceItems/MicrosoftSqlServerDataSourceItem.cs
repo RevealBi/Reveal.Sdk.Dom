@@ -14,11 +14,15 @@ namespace Reveal.Sdk.Dom.Data
 
         public MicrosoftSqlServerDataSourceItem(string title, MicrosoftSqlServerDataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         public MicrosoftSqlServerDataSourceItem(string title, DataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         [JsonIgnore]
         public bool ProcessDataOnServer

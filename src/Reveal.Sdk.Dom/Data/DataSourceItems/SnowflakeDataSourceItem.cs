@@ -7,11 +7,15 @@ namespace Reveal.Sdk.Dom.Data
     {
         public SnowflakeDataSourceItem(string title, SnowflakeDataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         public SnowflakeDataSourceItem(string title, DataSource dataSource) :
             base(title, dataSource)
-        { }
+        {
+            ProcessDataOnServer = true;
+        }
 
         [JsonIgnore]
         public bool ProcessDataOnServer

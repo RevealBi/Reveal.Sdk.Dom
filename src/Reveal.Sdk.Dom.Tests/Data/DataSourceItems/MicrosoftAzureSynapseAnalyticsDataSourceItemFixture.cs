@@ -6,6 +6,21 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
     public class MicrosoftAzureSynapseAnalyticsDataSourceItemFixture
     {
         [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new DataSourceItem[]
+            {
+                new MicrosoftAzureSynapseAnalyticsDataSourceItem("Orders"),
+                new MicrosoftAzureSynapseAnalyticsDataSourceItem("Orders", new MicrosoftAzureSynapseAnalyticsDataSource()),
+                new MicrosoftAzureSynapseAnalyticsDataSourceItem("Orders", new DataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(((IProcessDataOnServer)item).ProcessDataOnServer));
+        }
+
+        [Fact]
         public void Constructor_CreateAzureSynapseDSItem_WithTitle()
         {
             // Arrange

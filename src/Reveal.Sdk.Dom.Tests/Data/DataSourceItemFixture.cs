@@ -502,6 +502,22 @@ namespace Reveal.Sdk.Dom.Tests.Data
             Assert.True(joinedItem.ProcessDataOnServer);
         }
 
+        [Fact]
+        public void Join_ProcessesDataOnClient_ForItemsThatProcessDataOnServerByDefault()
+        {
+            // Arrange
+            var dataSource = new MySqlDataSource();
+            var dataSourceItem = new MySqlDataSourceItem("Left", dataSource);
+            var joinedItem = new MySqlDataSourceItem("Right", dataSource);
+
+            // Act
+            dataSourceItem.Join("B", "Id", "Id", joinedItem);
+
+            // Assert
+            Assert.False(dataSourceItem.ProcessDataOnServer);
+            Assert.False(joinedItem.ProcessDataOnServer);
+        }
+
         [Theory]
         [InlineData(typeof(AmazonAthenaDataSourceItem), false)]
         [InlineData(typeof(AmazonRedshiftDataSourceItem), false)]
