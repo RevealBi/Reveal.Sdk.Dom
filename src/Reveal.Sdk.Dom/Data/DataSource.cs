@@ -5,6 +5,7 @@ using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Core.Extensions;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace Reveal.Sdk.Dom.Data
 {
@@ -50,14 +51,21 @@ namespace Reveal.Sdk.Dom.Data
         /// </summary>
         public string Subtitle { get; set; }
 
-        [JsonIgnore]
         /// <summary>
-        /// The default refresh rate for the cached data accessed by this data source.
+        /// The default refresh rate for the cached data accessed by this data source, in minutes.
+        /// It is written as a number, as Reveal writes it. Text such as "180" in a loaded document is read as that number, and text that isn't a number as null.
         /// </summary>
-        public string DefaultRefreshRate
+        [JsonIgnore]
+        public int? DefaultRefreshRate
         {
-            get => Settings.GetValue<string>("DefaultRefreshRate");
-            set => Settings.SetItem("DefaultRefreshRate", value);
+            get => int.TryParse(Convert.ToString(Settings.GetValue<object>("DefaultRefreshRate"), CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) ? minutes : (int?)null;
+            set
+            {
+                if (value.HasValue)
+                    Settings.SetItem("DefaultRefreshRate", value.Value);
+                else
+                    Settings.Remove("DefaultRefreshRate");
+            }
         }
 
         /// <summary>

@@ -27,8 +27,12 @@ namespace Reveal.Sdk.Dom.Data
         [JsonIgnore]
         public string ProjectId
         {
-            get => Properties.GetValue<string>("ProjectId");
-            set => Properties.SetItem("ProjectId", value);
+            get => Properties.GetValue<string>("projectId") ?? Properties.GetValue<string>("ProjectId");
+            set
+            {
+                Properties.SetItem("projectId", value);
+                Properties.Remove("ProjectId");
+            }
         }
 
         [JsonIgnore]

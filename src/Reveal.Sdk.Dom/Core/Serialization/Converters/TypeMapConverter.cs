@@ -11,6 +11,11 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
         protected Dictionary<string, Type> TypeMap { get; set; }
         protected string Selector { get; private set; }
 
+        /// <summary>
+        /// Reads a value without a type, or of a type missing from <see cref="TypeMap"/>, as <c>null</c> instead of failing.
+        /// </summary>
+        protected bool SkipUnknownTypes { get; set; }
+
         public TypeMapConverter() : this("_type") { }
 
         public TypeMapConverter(string selector)
@@ -24,7 +29,7 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
             string key = jObject[Selector]?.Value<string>() ?? string.Empty;
 
             if (string.IsNullOrEmpty(key))
-                return (T)Activator.CreateInstance(typeof(T), true);
+                return SkipUnknownTypes ? null : (T)Activator.CreateInstance(typeof(T), true);
 
             if (TypeMap.TryGetValue(jObject[Selector].Value<string>(), out Type target))
             {
@@ -32,6 +37,9 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
                 serializer.Populate(jObject.CreateReader(), item);
                 return item;
             }
+
+            if (SkipUnknownTypes)
+                return null;
 
             throw new JsonException($"{GetType().Name}: Type not supported {key}");
         }

@@ -132,8 +132,8 @@ public class ChoroplethVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "Choropleth",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChoroplethMapVisualizationSettingsType",
                 "ColorizationStyle" : "SINGLE",

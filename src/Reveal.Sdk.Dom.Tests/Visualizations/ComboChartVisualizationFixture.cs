@@ -115,8 +115,8 @@ public class ComboChartVisualizationFixture
               "Id" : "080cc17d-4a0a-4837-aa3f-ef2571ea4432",
               "Title" : "Combo",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "CompositeChartTypesSwapped" : false,

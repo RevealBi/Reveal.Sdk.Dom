@@ -156,7 +156,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Id = "d15d7ca6-c993-4e53-97ae-db5b82d98707", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "RestItem",
                 Title = "Rest DS Item",
@@ -183,7 +183,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
 
@@ -216,7 +216,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Id = "0080bee5-05c5-4273-897b-96500002d4d3", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "RestItem",
                 Title = "Rest DS Item",
@@ -245,7 +245,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
 
@@ -278,7 +278,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new RestDataSourceItem("DB Test", new DataSource { Id = "db348353-0d70-40f1-b0d4-4c642d2ebbed", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "RestItem",
                 Title = "Rest DS Item",
@@ -307,7 +307,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
     }

@@ -29,8 +29,8 @@ public class CandleStickVisualizationFixture
         Assert.Empty(candleStickVisualization.Lows);
         Assert.NotNull(candleStickVisualization.Opens);
         Assert.Empty(candleStickVisualization.Opens);
-        Assert.Equal(0, candleStickVisualization.ColumnSpan);
-        Assert.Equal(0, candleStickVisualization.RowSpan);
+        Assert.Equal(10, candleStickVisualization.ColumnSpan);
+        Assert.Equal(20, candleStickVisualization.RowSpan);
         Assert.Null(candleStickVisualization.Description);
         Assert.NotNull(candleStickVisualization.Labels);
         Assert.Empty(candleStickVisualization.Labels);
@@ -108,8 +108,8 @@ public class CandleStickVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "Candle Stick Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "SampleSchema",
                 "LeftAxisLogarithmic" : false,

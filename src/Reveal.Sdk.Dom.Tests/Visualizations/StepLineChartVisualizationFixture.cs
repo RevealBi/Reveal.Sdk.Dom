@@ -20,7 +20,7 @@ public class StepLineChartVisualizationFixture
 
         Assert.Equal(ChartType.StepLine, visualization.ChartType);
         Assert.Null(visualization.Category);
-        Assert.Equal(0, visualization.ColumnSpan);
+        Assert.Equal(10, visualization.ColumnSpan);
         Assert.Null(visualization.DataDefinition);
         Assert.Null(visualization.Description);
         Assert.NotNull(visualization.Id);
@@ -28,7 +28,7 @@ public class StepLineChartVisualizationFixture
         Assert.NotNull(visualization.Labels);
         Assert.Empty(visualization.Labels);
         Assert.Null(visualization.Linker);
-        Assert.Equal(0, visualization.RowSpan);
+        Assert.Equal(20, visualization.RowSpan);
         Assert.NotNull(visualization.Settings);
         Assert.IsType<StepLineChartVisualizationSettings>(visualization.Settings);
         Assert.Null(visualization.Title);
@@ -107,8 +107,8 @@ public class StepLineChartVisualizationFixture
               "Id" : "48994fce-d0c9-4f64-b934-969da0330f93",
               "Title" : "Step Line",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "Annotations" : [],

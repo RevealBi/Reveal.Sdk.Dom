@@ -30,6 +30,95 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
         }
 
         [Fact]
+        public void Constructor_ProcessesDataOnServer_ByDefault()
+        {
+            // Arrange
+            var items = new[]
+            {
+                new OracleDataSourceItem("Employees", new OracleDataSource()),
+                new OracleDataSourceItem("Employees", new DataSource()),
+            };
+
+            // Assert
+            Assert.All(items, item => Assert.True(item.ProcessDataOnServer));
+        }
+
+        [Fact]
+        public void ProcessDataOnServer_WritesServerAggregation_WhenTurnedOff()
+        {
+            // Arrange
+            var item = new OracleDataSourceItem("Employees", new OracleDataSource());
+
+            // Act
+            item.ProcessDataOnServer = false;
+
+            // Assert
+            Assert.False(item.ProcessDataOnServer);
+            Assert.Equal(false, item.Properties["ServerAggregation"]);
+        }
+
+        [Fact]
+        public void Join_ProcessesDataOnClient()
+        {
+            // Arrange
+            var dataSource = new OracleDataSource();
+            var item = new OracleDataSourceItem("Employees", dataSource);
+            var joinedItem = new OracleDataSourceItem("Departments", dataSource);
+
+            // Act
+            item.Join("D", "DEPARTMENT_ID", "DEPARTMENT_ID", joinedItem);
+
+            // Assert
+            Assert.False(item.ProcessDataOnServer);
+            Assert.False(joinedItem.ProcessDataOnServer);
+        }
+
+        [Fact]
+        public void LoadFromJson_DoesNotAddServerAggregation_ToAnItemSavedWithoutIt()
+        {
+            // Arrange: an Oracle item as saved before the library wrote ServerAggregation
+            var item = new OracleDataSourceItem("Employees", new OracleDataSource())
+            {
+                Table = "EMPLOYEES",
+                Fields = new List<IField> { new NumberField("EMPLOYEE_ID") }
+            };
+            var document = new RdashDocument("Oracle");
+            document.Visualizations.Add(new GridVisualization("Employees", item).SetColumns("EMPLOYEE_ID"));
+            var json = JObject.Parse(document.ToJsonString());
+            ((JObject)json["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"]).Remove("ServerAggregation");
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            // Assert
+            var loadedItem = Assert.IsType<OracleDataSourceItem>(loaded.Visualizations[0].DataDefinition.DataSourceItem);
+            Assert.False(loadedItem.ProcessDataOnServer);
+            Assert.Null(JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"]["ServerAggregation"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_KeepsServerAggregation_AsSaved()
+        {
+            // Arrange
+            var item = new OracleDataSourceItem("Employees", new OracleDataSource())
+            {
+                Table = "EMPLOYEES",
+                ProcessDataOnServer = false,
+                Fields = new List<IField> { new NumberField("EMPLOYEE_ID") }
+            };
+            var document = new RdashDocument("Oracle");
+            document.Visualizations.Add(new GridVisualization("Employees", item).SetColumns("EMPLOYEE_ID"));
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            // Assert
+            var loadedItem = Assert.IsType<OracleDataSourceItem>(loaded.Visualizations[0].DataDefinition.DataSourceItem);
+            Assert.False(loadedItem.ProcessDataOnServer);
+            Assert.Equal(false, (bool?)JObject.Parse(loaded.ToJsonString())["Widgets"][0]["DataSpec"]["DataSourceItem"]["Properties"]["ServerAggregation"]);
+        }
+
+        [Fact]
         public void RDashDocument_HasCorrectDataSourceItem_WhenLoadFromFile()
         {
             // Arrange
@@ -62,7 +151,8 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                   "HasAsset": false,
                   "Properties": {
                     "Database": "HR",
-                    "Table": "EMPLOYEES"
+                    "Table": "EMPLOYEES",
+                    "ServerAggregation": true
                   },
                   "Parameters": {}
                 }
@@ -112,7 +202,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = jObject["Widgets"][0]["DataSpec"]["DataSourceItem"];
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

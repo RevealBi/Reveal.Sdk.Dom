@@ -142,7 +142,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var expectedJObject = JObject.Parse(expectedDsJson);
 
             // Assert
-            Assert.True(JToken.DeepEquals(expectedJObject, datasourceJson), datasourceJson.ToString());
+            JsonAssert.Equal(expectedJObject, datasourceJson);
         }
     }
 }

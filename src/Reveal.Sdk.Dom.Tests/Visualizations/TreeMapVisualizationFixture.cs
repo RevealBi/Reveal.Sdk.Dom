@@ -98,8 +98,8 @@ public class TreeMapVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "Tree Map",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "TreeMapVisualizationSettingsType",
                 "ShowValues" : true,

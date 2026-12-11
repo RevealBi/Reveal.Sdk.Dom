@@ -69,7 +69,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                     "Database": "northwind"
                   },
                   "Settings": {
-                    "DefaultRefreshRate": "120"
+                    "DefaultRefreshRate": 120
                   }
                 }
                 """;
@@ -83,7 +83,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Host = "mysqlserver.local",
                 Port = 3306,
                 Database = "northwind",
-                DefaultRefreshRate = "120",
+                DefaultRefreshRate = 120,
             };
 
             var dataSourceItems = new MySqlDataSourceItem("DB Test", dataSource)
@@ -108,7 +108,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var expectedJObject = JObject.Parse(expectedJson);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

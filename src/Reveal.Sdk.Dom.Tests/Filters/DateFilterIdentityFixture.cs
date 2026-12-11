@@ -28,7 +28,7 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Equal(BindingOperatorType.Between, binding.Operator);
             var loaded = Assert.IsType<DashboardDateFilterBinding>(JsonConvert.DeserializeObject<Binding>(json.ToString()));
             Assert.Equal(id, loaded.Target.DashboardFilterId);
-            Assert.Equal(json, JObject.Parse(JsonConvert.SerializeObject(loaded)));
+            JsonAssert.Equal(json, JObject.Parse(JsonConvert.SerializeObject(loaded)));
         }
 
         [Fact]
@@ -204,7 +204,7 @@ namespace Reveal.Sdk.Dom.Tests
             };
             var link = JsonConvert.DeserializeObject<DateLinkFilter>(json.ToString());
 
-            Assert.Equal(json, JObject.Parse(link.ToJsonString()));
+            JsonAssert.Equal(json, JObject.Parse(link.ToJsonString()));
         }
 
         [Fact]

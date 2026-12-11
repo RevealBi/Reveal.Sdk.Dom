@@ -1,4 +1,6 @@
-﻿using Reveal.Sdk.Dom.Core.Constants;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Reveal.Sdk.Dom.Core.Constants;
 using Reveal.Sdk.Dom.Core.Extensions;
 using Reveal.Sdk.Dom.Data;
 using System.Reflection;
@@ -85,15 +87,60 @@ namespace Reveal.Sdk.Dom.Tests.Data
         {
             // Arrange
             var dataSource = new DataSource();
-            var expectedValue = "10 minutes";
 
             // Act
-            dataSource.DefaultRefreshRate = expectedValue;
-            var actualValue = dataSource.DefaultRefreshRate;
+            dataSource.DefaultRefreshRate = 10;
 
             // Assert
-            Assert.Equal(expectedValue, actualValue);
-            Assert.Equal(expectedValue, dataSource.Settings.GetValue<string>("DefaultRefreshRate"));
+            Assert.Equal(10, dataSource.DefaultRefreshRate);
+            Assert.Equal(10, dataSource.Settings["DefaultRefreshRate"]);
+        }
+
+        [Fact]
+        public void ToJsonString_WritesDefaultRefreshRateAsNumber()
+        {
+            // Arrange
+            var dataSource = new DataSource { DefaultRefreshRate = 180 };
+
+            // Act
+            var json = JObject.Parse(dataSource.ToJsonString());
+
+            // Assert
+            Assert.Equal(JTokenType.Integer, json["Settings"]["DefaultRefreshRate"].Type);
+            Assert.Equal(180, (int)json["Settings"]["DefaultRefreshRate"]);
+        }
+
+        [Theory]
+        [InlineData("180", 180)]
+        [InlineData("\"180\"", 180)]
+        [InlineData("180.0", 180)]
+        [InlineData("\"3 hours\"", null)]
+        [InlineData("4000000000", null)]
+        [InlineData("null", null)]
+        public void DefaultRefreshRate_ReadsLoadedValue(string jsonValue, int? expected)
+        {
+            // Arrange
+            var json = $$"""{ "_type": "DataSourceType", "Id": "ds", "Provider": "REST", "Settings": { "DefaultRefreshRate": {{jsonValue}} } }""";
+
+            // Act
+            var dataSource = JsonConvert.DeserializeObject<DataSource>(json);
+
+            // Assert
+            Assert.Equal(expected, dataSource.DefaultRefreshRate);
+        }
+
+        [Fact]
+        public void SetDefaultRefreshRate_RemovesSetting_WhenNull()
+        {
+            // Arrange
+            var dataSource = new DataSource { DefaultRefreshRate = 180 };
+
+            // Act
+            dataSource.DefaultRefreshRate = null;
+
+            // Assert
+            Assert.Null(dataSource.DefaultRefreshRate);
+            Assert.False(dataSource.Settings.ContainsKey("DefaultRefreshRate"));
         }
 
         [Fact]

@@ -73,7 +73,7 @@ public class GridVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 
     [Fact]
@@ -137,10 +137,10 @@ public class GridVisualizationSettingsFixture
         var actualJson = JObject.Parse(settings.ToJsonString());
 
         // Assert
-        Assert.Equal(expectedCollections["VisualizationColumns"], actualJson["VisualizationColumns"]);
-        Assert.Equal(expectedCollections["GroupedColumns"], actualJson["GroupedColumns"]);
-        Assert.Equal(expectedCollections["SortedColumns"], actualJson["SortedColumns"]);
-        Assert.Equal(expectedCollections["SummarizedColumns"], actualJson["SummarizedColumns"]);
+        JsonAssert.Equal(expectedCollections["VisualizationColumns"], actualJson["VisualizationColumns"]);
+        JsonAssert.Equal(expectedCollections["GroupedColumns"], actualJson["GroupedColumns"]);
+        JsonAssert.Equal(expectedCollections["SortedColumns"], actualJson["SortedColumns"]);
+        JsonAssert.Equal(expectedCollections["SummarizedColumns"], actualJson["SummarizedColumns"]);
     }
 
     [Fact]

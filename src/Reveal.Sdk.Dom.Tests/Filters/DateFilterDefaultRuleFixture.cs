@@ -33,10 +33,10 @@ namespace Reveal.Sdk.Dom.Tests
                 Assert.True(Guid.TryParse((string)json["Id"], out _));
                 expected["Id"] = json["Id"];
             }
-            Assert.Equal(expected, json);
+            JsonAssert.Equal(expected, json);
             Assert.Equal("AllTime", (string)json["RuleType"]);
-            Assert.Equal(json, Serialize(JsonConvert.DeserializeObject(json.ToString(), type)));
-            Assert.Equal(json, Serialize(Clone(filter)));
+            JsonAssert.Equal(json, Serialize(JsonConvert.DeserializeObject(json.ToString(), type)));
+            JsonAssert.Equal(json, Serialize(Clone(filter)));
             foreach (var target in FilterTypes)
             {
                 var copy = Activator.CreateInstance(target, ReadRule(filter));
@@ -73,8 +73,8 @@ namespace Reveal.Sdk.Dom.Tests
                 Assert.True(Guid.TryParse((string)saved["Id"], out _));
             else
                 Assert.Equal("AllValues", (string)saved["FilterType"]);
-            Assert.Equal(saved, Serialize(JsonConvert.DeserializeObject(saved.ToString(), type)));
-            Assert.Equal(saved, Serialize(Clone(loaded)));
+            JsonAssert.Equal(saved, Serialize(JsonConvert.DeserializeObject(saved.ToString(), type)));
+            JsonAssert.Equal(saved, Serialize(Clone(loaded)));
         }
 
         [Theory]
@@ -91,8 +91,8 @@ namespace Reveal.Sdk.Dom.Tests
                 };
                 var loaded = JsonConvert.DeserializeObject(json.ToString(), type);
                 var saved = Serialize(loaded);
-                foreach (var property in json.Properties()) Assert.Equal(property.Value, saved[property.Name]);
-                Assert.Equal(saved, Serialize(Clone(loaded)));
+                foreach (var property in json.Properties()) JsonAssert.Equal(property.Value, saved[property.Name]);
+                JsonAssert.Equal(saved, Serialize(Clone(loaded)));
             }
         }
 
@@ -119,7 +119,7 @@ namespace Reveal.Sdk.Dom.Tests
             Assert.Equal("AllTime", (string)filters[2]["RuleType"]);
             Assert.Equal("AllTime", (string)filters[3]["RuleType"]);
             Assert.Equal("Orders", (string)filters[3]["Title"]);
-            Assert.Equal(saved, JObject.Parse(RdashDocument.LoadFromJson(saved.ToString()).ToJsonString()));
+            JsonAssert.Equal(saved, JObject.Parse(RdashDocument.LoadFromJson(saved.ToString()).ToJsonString()));
         }
 
         private static JObject Serialize(object filter) => JObject.Parse(RdashSerializer.SerializeObject(filter));

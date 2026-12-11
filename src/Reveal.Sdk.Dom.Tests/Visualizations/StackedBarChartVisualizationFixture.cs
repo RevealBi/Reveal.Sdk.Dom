@@ -21,7 +21,7 @@ public class StackedBarChartVisualizationFixture
 
         //Assert
         Assert.Equal(ChartType.StackedBar, visualization.ChartType);
-        Assert.Equal(0, visualization.ColumnSpan);
+        Assert.Equal(10, visualization.ColumnSpan);
         Assert.Null(visualization.DataDefinition);
         Assert.Null(visualization.Description);
         Assert.NotNull(visualization.Id);
@@ -29,7 +29,7 @@ public class StackedBarChartVisualizationFixture
         Assert.NotNull(visualization.Labels);
         Assert.Empty(visualization.Labels);
         Assert.Null(visualization.Linker);
-        Assert.Equal(0, visualization.RowSpan);
+        Assert.Equal(20, visualization.RowSpan);
         Assert.NotNull(visualization.Settings);
         Assert.IsType<StackedBarChartVisualizationSettings>(visualization.Settings);
         Assert.Null(visualization.Title);
@@ -110,8 +110,8 @@ public class StackedBarChartVisualizationFixture
               "Id" : "60344a4a-d0ce-4364-9f8c-acfbb8caa32e",
               "Title" : "Stacked Bar Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "ShowTotalsInTooltip" : false,

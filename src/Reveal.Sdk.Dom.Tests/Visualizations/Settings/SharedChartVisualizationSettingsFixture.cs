@@ -82,13 +82,13 @@ public class SharedChartVisualizationSettingsFixture
             """
             {
               "_type" : "ChartVisualizationSettingsType",
-              "ChartType" : 0,
-              "AutomaticLabelRotation" : true,
-              "SyncAxisVisibleRange" : false,
-              "ZoomScaleHorizontal" : 1.0,
-              "ZoomScaleVertical" : 1.0,
-              "LeftAxisLogarithmic" : false,
-              "ShowLegends" : true,
+              "ChartType" : "Column",
+              "AutomaticLabelRotation" : false,
+              "SyncAxisVisibleRange" : true,
+              "ZoomScaleHorizontal" : 0.8,
+              "ZoomScaleVertical" : 0.6,
+              "LeftAxisLogarithmic" : true,
+              "ShowLegends" : false,
               "VisualizationType" : "CHART",
               "AxisTitlesMode" : "None",
               "GridLinesMode" : "None",
@@ -111,7 +111,7 @@ public class SharedChartVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 
     private class TestSharedChartVisualizationSettings : SharedChartVisualizationSettings

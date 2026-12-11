@@ -34,9 +34,12 @@ namespace Reveal.Sdk.Dom.Core.Serialization.Converters
                 _ => throw new JsonException($"Visualization not supported: {visualizationType}")
             };
 
-            var item = Activator.CreateInstance(vizType, true);
+            var item = (Visualization)Activator.CreateInstance(vizType, true);
+            // A new visualization defaults to 10x20, but Reveal loads a missing ColumnSpan or RowSpan as 0
+            item.ColumnSpan = 0;
+            item.RowSpan = 0;
             serializer.Populate(jObject.CreateReader(), item);
-            return item as Visualization;
+            return item;
         }
 
         private static Type GetGaugeVisualizationType(JToken jToken)

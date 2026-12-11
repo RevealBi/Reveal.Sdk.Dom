@@ -70,6 +70,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             };
             var dataSourceItem = new AmazonAthenaDataSourceItem("Athena DSItem", dataSource)
             {
+                Id = "athenaDSItemId",
                 Subtitle = "Athena DSItem Subtitle",
                 HasAsset = false,
                 HasTabularData = true,
@@ -82,7 +83,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

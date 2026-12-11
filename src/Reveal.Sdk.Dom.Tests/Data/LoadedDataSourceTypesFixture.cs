@@ -23,6 +23,23 @@ namespace Reveal.Sdk.Dom.Tests.Data
             return document;
         }
 
+        static RdashDocument CreateJoinedDocument()
+        {
+            var dataSource = new MicrosoftSqlServerDataSource { Title = "SQL", Host = "db", Database = "Northwind" };
+            var orders = new MicrosoftSqlServerDataSourceItem("Orders", "Orders", dataSource)
+            {
+                Fields = new List<IField> { new NumberField("EmployeeID"), new NumberField("Freight") },
+            };
+            var employees = new MicrosoftSqlServerDataSourceItem("Employees", "Employees", dataSource)
+            {
+                Fields = new List<IField> { new NumberField("EmployeeID"), new TextField("LastName") },
+            };
+            orders.Join("E", "EmployeeID", "EmployeeID", employees);
+            var document = new RdashDocument("Orders");
+            document.Visualizations.Add(new ColumnChartVisualization("By employee", orders).SetLabel("E.LastName").SetValue("Freight"));
+            return document;
+        }
+
         static DataSourceItem ItemOf(RdashDocument document, int index) => document.Visualizations[index].DataDefinition.DataSourceItem;
 
         static string[] FieldNames(DataSourceItem item) => item.Fields.Select(f => f.FieldName).ToArray();
@@ -269,11 +286,83 @@ namespace Reveal.Sdk.Dom.Tests.Data
         }
 
         [Fact]
+        public void LoadFromJson_GivesItemItsJoins_SoAVisualizationAddedOnItWritesTheSameAdditionalTables()
+        {
+            var loaded = RdashDocument.LoadFromJson(CreateJoinedDocument().ToJsonString());
+            var item = ItemOf(loaded, 0);
+            loaded.Visualizations.Add(new BarChartVisualization("Also by employee", item).SetLabel("E.LastName").SetValue("Freight"));
+
+            var widgets = JObject.Parse(loaded.ToJsonString())["Widgets"];
+            Assert.True(JToken.DeepEquals(widgets[0]["DataSpec"]["AdditionalTables"], widgets[1]["DataSpec"]["AdditionalTables"]));
+            Assert.Equal(new[] { "E" }, widgets[1]["DataSpec"]["AdditionalTables"].Select(t => (string)t["Alias"]));
+            var condition = widgets[1]["DataSpec"]["AdditionalTables"][0]["JoinConditions"][0];
+            Assert.Equal("[EmployeeID]", (string)condition["LeftFieldName"]);
+            Assert.Equal("E.[EmployeeID]", (string)condition["RightFieldName"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_GivesItemOnlyItsOwnVisualizationsJoins_AsRevealNamesEachVisualizationsTablesOnItsOwn()
+        {
+            var document = CreateJoinedDocument();
+            var orders = ItemOf(document, 0);
+            var dataSource = (MicrosoftSqlServerDataSource)orders.DataSource;
+            MicrosoftSqlServerDataSourceItem SameItem() => new MicrosoftSqlServerDataSourceItem("Orders", "Orders", dataSource)
+            {
+                Id = orders.Id,
+                Fields = new List<IField> { new NumberField("EmployeeID"), new NumberField("CustomerID"), new NumberField("Freight") },
+            };
+            var unjoined = SameItem();
+            unjoined.ProcessDataOnServer = true;
+            // Another table under the alias of the first visualization's, as the Reveal editor writes it.
+            var byCustomer = SameItem();
+            var customers = new MicrosoftSqlServerDataSourceItem("Customers", "Customers", dataSource)
+            {
+                Fields = new List<IField> { new NumberField("CustomerID"), new TextField("CompanyName") },
+            };
+            byCustomer.Join("E", "CustomerID", "CustomerID", customers);
+            document.Visualizations.Insert(0, new ColumnChartVisualization("Unjoined", unjoined).SetLabel("EmployeeID").SetValue("Freight"));
+            document.Visualizations.Add(new ColumnChartVisualization("By customer", byCustomer).SetLabel("E.CompanyName").SetValue("Freight"));
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            Assert.Equal(new[] { "EmployeeID", "CustomerID", "Freight" }, FieldNames(ItemOf(loaded, 0)));
+            Assert.Equal(new[] { "EmployeeID", "CustomerID", "Freight", "E.CustomerID", "E.CompanyName" }, FieldNames(ItemOf(loaded, 2)));
+            loaded.Visualizations.Add(new BarChartVisualization("Unjoined", ItemOf(loaded, 0)).SetLabel("EmployeeID").SetValue("Freight"));
+            loaded.Visualizations.Add(new BarChartVisualization("By customer", ItemOf(loaded, 2)).SetLabel("E.CompanyName").SetValue("Freight"));
+
+            var widgets = JObject.Parse(loaded.ToJsonString())["Widgets"];
+            Assert.Empty(widgets[3]["DataSpec"]["AdditionalTables"]);
+            Assert.True((bool)widgets[3]["DataSpec"]["DataSourceItem"]["Properties"]["ServerAggregation"]);
+            Assert.True(JToken.DeepEquals(widgets[2]["DataSpec"]["AdditionalTables"], widgets[4]["DataSpec"]["AdditionalTables"]));
+            Assert.Equal("Customers", (string)widgets[4]["DataSpec"]["AdditionalTables"][0]["DataSpec"]["DataSourceItem"]["Title"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_KeepsAJoinedTablesFieldFiltersAndTransposition_InAVisualizationAddedOnTheLoadedItem()
+        {
+            var json = JObject.Parse(CreateJoinedDocument().ToJsonString());
+            var joined = json["Widgets"][0]["DataSpec"]["AdditionalTables"][0]["DataSpec"];
+            joined["Fields"][1]["Filter"] = new JObject { ["_type"] = "StringFilterType", ["RuleType"] = "StartsWith", ["Value"] = "D" };
+            joined["IsTransposed"] = true;
+            joined["TransposedFields"] = new JArray(joined["Fields"][1].DeepClone());
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+            loaded.Visualizations.Add(new BarChartVisualization("Also by employee", ItemOf(loaded, 0)).SetLabel("E.LastName").SetValue("Freight"));
+
+            var widgets = JObject.Parse(loaded.ToJsonString())["Widgets"];
+            Assert.True(JToken.DeepEquals(widgets[0]["DataSpec"]["AdditionalTables"], widgets[1]["DataSpec"]["AdditionalTables"]));
+            var table = widgets[1]["DataSpec"]["AdditionalTables"][0]["DataSpec"];
+            Assert.True((bool)table["IsTransposed"]);
+            Assert.Equal(new[] { "LastName" }, table["TransposedFields"].Select(f => (string)f["FieldName"]));
+            Assert.Equal("D", (string)table["Fields"][1]["Filter"]["Value"]);
+        }
+
+        [Fact]
         public void ToJsonString_WritesBuiltDashboardAsItWasRead()
         {
-            var json = CreateSqlDocument().ToJsonString();
-
-            Assert.Equal(json, RdashDocument.LoadFromJson(json).ToJsonString());
+            foreach (var document in new[] { CreateSqlDocument(), CreateJoinedDocument() })
+            {
+                var json = document.ToJsonString();
+                Assert.Equal(json, RdashDocument.LoadFromJson(json).ToJsonString());
+            }
         }
 
         static JObject Field(string name, string type) => new JObject { ["FieldName"] = name, ["FieldType"] = type, ["IsCalculated"] = false };

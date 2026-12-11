@@ -119,7 +119,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var actualJObject = JObject.Parse(actualJson);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

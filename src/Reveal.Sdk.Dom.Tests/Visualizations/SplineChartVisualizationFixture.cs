@@ -20,7 +20,7 @@ public class SplineChartVisualizationFixture
 
         Assert.Equal(ChartType.Spline, splineChartVisualization.ChartType);
         Assert.Null(splineChartVisualization.Category);
-        Assert.Equal(0, splineChartVisualization.ColumnSpan);
+        Assert.Equal(10, splineChartVisualization.ColumnSpan);
         Assert.Null(splineChartVisualization.DataDefinition);
         Assert.Null(splineChartVisualization.Description);
         Assert.NotNull(splineChartVisualization.Id);
@@ -28,7 +28,7 @@ public class SplineChartVisualizationFixture
         Assert.NotNull(splineChartVisualization.Labels);
         Assert.Empty(splineChartVisualization.Labels);
         Assert.Null(splineChartVisualization.Linker);
-        Assert.Equal(0, splineChartVisualization.RowSpan);
+        Assert.Equal(20, splineChartVisualization.RowSpan);
         Assert.NotNull(splineChartVisualization.Settings);
         Assert.IsType<SplineChartVisualizationSettings>(splineChartVisualization.Settings);
         Assert.Null(splineChartVisualization.Title);
@@ -108,8 +108,8 @@ public class SplineChartVisualizationFixture
               "Id" : "b0d34732-ce1b-4201-9cd7-0f21e9153c4d",
               "Title" : "Spline",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ChartVisualizationSettingsType",
                 "Annotations" : [],

@@ -77,8 +77,8 @@ public class ImageVisualizationFixture
               "Id" : "5f32aab5-1234-4a56-bc78-9f10edc9a321",
               "Title" : "Image Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "AssetVisualizationSettingsType",
                 "ContentMode" : "AspectFit",

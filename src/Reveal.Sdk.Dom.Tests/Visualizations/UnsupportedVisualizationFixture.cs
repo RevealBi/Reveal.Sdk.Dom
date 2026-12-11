@@ -9,6 +9,7 @@ using Xunit;
 
 namespace Reveal.Sdk.Dom.Tests.Visualizations;
 
+[Collection(TraceCollection.Name)]
 public class UnsupportedVisualizationFixture
 {
     // An old map visualization, which the library doesn't model.

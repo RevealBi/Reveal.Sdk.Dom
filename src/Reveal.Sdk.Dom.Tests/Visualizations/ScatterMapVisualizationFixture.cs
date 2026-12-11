@@ -167,8 +167,8 @@ public class ScatterMapVisualizationFixture
               "Id" : "01bf8a56-4832-4e4d-a123-bc123f41b30f",
               "Title" : "Scatter Map Visualization",
               "IsTitleVisible" : true,
-              "ColumnSpan" : 0,
-              "RowSpan" : 0,
+              "ColumnSpan" : 10,
+              "RowSpan" : 20,
               "VisualizationSettings" : {
                 "_type" : "ScatterMapVisualizationSettingsType",
                 "ConditionalFormatting" : {

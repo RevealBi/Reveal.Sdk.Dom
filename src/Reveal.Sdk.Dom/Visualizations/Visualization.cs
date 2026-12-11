@@ -47,10 +47,10 @@ namespace Reveal.Sdk.Dom.Visualizations
         public bool IsTitleVisible { get; set; } = true;
 
         [JsonProperty(Order = 3)]
-        public int ColumnSpan { get; set; }
+        public int ColumnSpan { get; set; } = 10;
 
         [JsonProperty(Order = 4)]
-        public int RowSpan { get; set; }
+        public int RowSpan { get; set; } = 20;
 
         [JsonIgnore]
         RdashDocument IParentDocument.Document { get; set; }

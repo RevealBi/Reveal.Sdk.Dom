@@ -102,7 +102,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Id = "9d2c1bbe-60f7-4708-bb2e-14611e64a2a4", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "webServiceItemId",
                 Title = "Sales by Category",
@@ -136,7 +136,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
 
@@ -169,7 +169,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Id = "f197cb8d-9bb3-4949-917d-0bd3225ae890", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "webServiceItemId",
                 Title = "Sales by Category",
@@ -205,7 +205,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
 
@@ -238,7 +238,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 ]
                 """;
 
-            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
+            var dataSourceItems = new WebServiceDataSourceItem("DB Test", new DataSource { Id = "3d19e7c5-9eae-427e-bef5-2634f397bc9b", Title = "JSON DS", Subtitle = "JSON DS Subtitle" })
             {
                 Id = "webServiceItemId",
                 Title = "Sales by Category",
@@ -274,7 +274,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
 
             for (int i = 0; i < expectedJArray.Count; i++)
             {
-                Assert.Equal(expectedJArray[i], actualJArray[i]);
+                JsonAssert.Equal(expectedJArray[i], actualJArray[i]);
             }
         }
     }

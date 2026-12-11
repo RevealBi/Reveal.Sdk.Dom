@@ -102,7 +102,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Account = "pqwkobs-xb90908",
                 Warehouse = "COMPUTE_WH",
                 Schema = "TPCDS_SF100TCL",
-                DefaultRefreshRate = "180"
+                DefaultRefreshRate = 180
             };
             var expectedJObject = JObject.Parse(expectedJson);
 
@@ -111,7 +111,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

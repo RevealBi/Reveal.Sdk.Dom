@@ -123,6 +123,71 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations
         }
 
         [Fact]
+        public void Constructor_SizesTheVisualization10ColumnsBy20Rows_WhenConstructed()
+        {
+            // Act
+            var visualization = new Mock<Visualization>("testTitle", null) { CallBase = true }.Object;
+
+            // Assert
+            Assert.Equal(10, visualization.ColumnSpan);
+            Assert.Equal(20, visualization.RowSpan);
+        }
+
+        [Fact]
+        public void Save_WritesTheDefaultSize_ForANewVisualization()
+        {
+            // Arrange
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes"));
+
+            // Act
+            var widget = JObject.Parse(document.ToJsonString())["Widgets"][0];
+
+            // Assert
+            Assert.Equal(10, widget["ColumnSpan"].Value<int>());
+            Assert.Equal(20, widget["RowSpan"].Value<int>());
+        }
+
+        [Theory]
+        [InlineData(60, 30)]
+        [InlineData(0, 0)]
+        public void Load_KeepsTheSizeOfAVisualization(int columnSpan, int rowSpan)
+        {
+            // Arrange: 0 is the size dashboards saved before the default existed have
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = columnSpan, RowSpan = rowSpan });
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(document.ToJsonString());
+
+            // Assert
+            Assert.Equal(columnSpan, loaded.Visualizations[0].ColumnSpan);
+            Assert.Equal(rowSpan, loaded.Visualizations[0].RowSpan);
+        }
+
+        [Theory]
+        [InlineData(true, true, 0, 0)]
+        [InlineData(true, false, 0, 30)]
+        [InlineData(false, true, 60, 0)]
+        public void Load_ReadsAMissingSizeAs0_LikeReveal(bool removeColumnSpan, bool removeRowSpan, int expectedColumnSpan, int expectedRowSpan)
+        {
+            // Arrange
+            var document = new RdashDocument("Sales");
+            document.Visualizations.Add(new TextBoxVisualization("Notes") { ColumnSpan = 60, RowSpan = 30 });
+            var json = JObject.Parse(document.ToJsonString());
+            var widget = (JObject)json["Widgets"][0];
+            if (removeColumnSpan) widget.Remove("ColumnSpan");
+            if (removeRowSpan) widget.Remove("RowSpan");
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            // Assert
+            Assert.Equal(expectedColumnSpan, loaded.Visualizations[0].ColumnSpan);
+            Assert.Equal(expectedRowSpan, loaded.Visualizations[0].RowSpan);
+        }
+
+        [Fact]
         public void FilterBindings_EqualDataDefinitionBindings_WhenUsed()
         {
             // Arrange

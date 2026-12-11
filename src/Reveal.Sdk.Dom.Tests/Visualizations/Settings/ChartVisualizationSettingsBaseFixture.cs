@@ -27,7 +27,7 @@ public class ChartVisualizationSettingsBaseFixture
         var expectedJson =
             """
             {
-              "SchemaTypeName": "ChartVisualizationSettingsType",
+              "_type": "ChartVisualizationSettingsType",
               "VisualizationType": "CHART",
               "ChartType": "Bar"
             }
@@ -43,7 +43,7 @@ public class ChartVisualizationSettingsBaseFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 
     private class TestChartVisualizationSettings : ChartVisualizationSettingsBase
