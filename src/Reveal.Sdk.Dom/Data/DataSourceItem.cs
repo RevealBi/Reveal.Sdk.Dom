@@ -239,8 +239,8 @@ namespace Reveal.Sdk.Dom.Data
         }
 
         // "[name]" and "alias.[name]" are kept as written, whatever dots the name has, even when the alias isn't a table joined
-        // here (a loaded dashboard's joins aren't in JoinTables). A name that starts with the alias of a table joined before
-        // ("alias.name", the longest alias when several match) is that table's field; any other name is a field of this item.
+        // here. A name that starts with the alias of a table joined before ("alias.name", the longest alias when several match)
+        // is that table's field; any other name is a field of this item.
         private string FormatLeftJoinFieldName(string fieldName)
         {
             if (IsBracketed(fieldName) || IsAliasQualified(fieldName))
