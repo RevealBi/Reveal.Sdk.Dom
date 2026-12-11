@@ -24,6 +24,41 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             Assert.Equal(DataSourceProvider.Oracle, dataSource.Provider);
         }
 
+        [Fact]
+        public void Constructor_ProcessesDataOnServerByDefault_WhenConstructed()
+        {
+            // Act
+            var dataSource = new OracleDataSource();
+
+            // Assert
+            Assert.True(dataSource.ProcessDataOnServerDefaultValue);
+            Assert.False(dataSource.ProcessDataOnServerReadOnly);
+            Assert.True(dataSource.Properties.GetValue<bool>("ServerAggregationDefault"));
+            Assert.Equal(false, dataSource.Properties["ServerAggregationReadOnly"]);
+        }
+
+        [Fact]
+        public void LoadFromJson_DoesNotAddServerAggregationDefaults_ToADataSourceSavedWithoutThem()
+        {
+            // Arrange: a data source as saved before the library wrote ServerAggregationDefault and ServerAggregationReadOnly
+            var item = new OracleDataSourceItem("Employees", new OracleDataSource { Id = "oracle", Host = "db" })
+            {
+                Table = "EMPLOYEES",
+                Fields = new List<IField> { new NumberField("EMPLOYEE_ID") }
+            };
+            var document = new RdashDocument("Oracle");
+            document.Visualizations.Add(new GridVisualization("Employees", item).SetColumns("EMPLOYEE_ID"));
+            var json = JObject.Parse(document.ToJsonString());
+            json["DataSources"][0]["Properties"] = new JObject { ["Host"] = "db" };
+
+            // Act
+            var loaded = RdashDocument.LoadFromJson(json.ToString());
+
+            // Assert
+            var properties = JObject.Parse(loaded.ToJsonString())["DataSources"][0]["Properties"];
+            Assert.True(JToken.DeepEquals(new JObject { ["Host"] = "db" }, properties), properties.ToString());
+        }
+
         [Theory]
         [InlineData("TestService")]
         [InlineData(null)]
@@ -137,6 +172,8 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                   "Description": "Oracle SID DS",
                   "Subtitle": "Oracle SID Datasource",
                   "Properties": {
+                    "ServerAggregationDefault": true,
+                    "ServerAggregationReadOnly": false,
                     "Host": "revealdb01.infragistics.local",
                     "Database": "HR",
                     "SID": "orcl",

@@ -10,7 +10,8 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 {
     /// <summary>
     /// Gives a loaded document the connector classes Reveal picks from each data source's Provider, and gives each
-    /// visualization's data source item the fields its visualizations declare, so a loaded item can build new visualizations.
+    /// visualization's data source item the fields and joined tables its visualizations declare, so a loaded item can build new
+    /// visualizations.
     /// The objects keep their state as read from the file, so saving them writes the same JSON.
     /// </summary>
     internal static class LoadedDataSourceTypes
@@ -98,9 +99,16 @@ namespace Reveal.Sdk.Dom.Core.Serialization
                 if (type != null)
                     dataDefinition.DataSourceItem = item = Retype(item, type);
 
+                // Reveal keeps joins per visualization, and names each visualization's tables on its own (the first one is always
+                // "A"), so an item takes only its own visualization's joins and joined fields; its other fields are the union of
+                // every visualization using it. Each loaded visualization has its own item object.
+                var tdd = dataDefinition as TabularDataDefinition;
+                var joinedFields = (tdd?.Fields ?? new List<IField>()).Where(field => field != null && IsJoinedField(field));
+                var declared = (fields.TryGetValue(GetItemKey(item), out var itemFields) ? itemFields : new List<IField>()).Concat(joinedFields).ToList();
                 // Assigned to the backing field, because the setter of some items rewrites their parameters from the fields.
-                if (fields.TryGetValue(GetItemKey(item), out var declared))
+                if (declared.Count > 0)
                     item.SetFieldsWithoutNotification(declared.Select(GetFieldIdentity).ToList());
+                item.JoinTables = GetDeclaredJoins(tdd);
             }
         }
 
@@ -128,7 +136,8 @@ namespace Reveal.Sdk.Dom.Core.Serialization
             return dataSourceId != null && providers.TryGetValue(dataSourceId, out provider) && provider != null;
         }
 
-        // The union by field name of the fields the visualizations declare for each item, the first declaration winning.
+        // The union by field name of the fields of the item itself (not of a joined table) that the visualizations declare for
+        // each item, the first declaration winning.
         static Dictionary<string, List<IField>> GetDeclaredFields(RdashDocument document)
         {
             var fields = new Dictionary<string, List<IField>>();
@@ -143,12 +152,24 @@ namespace Reveal.Sdk.Dom.Core.Serialization
 
                 foreach (var field in tdd.Fields ?? new List<IField>())
                 {
-                    if (field != null && !itemFields.Any(existing => existing.FieldName == field.FieldName))
+                    if (field != null && !IsJoinedField(field) && !itemFields.Any(existing => existing.FieldName == field.FieldName))
                         itemFields.Add(field);
                 }
             }
             return fields;
         }
+
+        // The tables a visualization joins to its item, as it declares them: a visualization built from the item writes the same
+        // AdditionalTables, with the joined fields' filters and the joined data's transposition. Not cloned here: a visualization
+        // built from the item clones its join tables.
+        static List<JoinTable> GetDeclaredJoins(TabularDataDefinition tdd)
+        {
+            return (tdd?.JoinTables ?? new List<JoinTable>())
+                .Where(table => !string.IsNullOrEmpty(table?.Alias) && table.DataDefinition?.DataSourceItem != null)
+                .ToList();
+        }
+
+        static bool IsJoinedField(IField field) => !string.IsNullOrEmpty(field.TableAlias);
 
         // A new field with only what identifies the field in the data, so a visualization's own state (label, filter,
         // formatting, sorting) doesn't reach visualizations built from the item.
