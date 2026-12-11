@@ -59,7 +59,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Host = "RedshiftHost",
                 Database = "RedshiftDB",
                 Schema = "RedshiftSchema",
-                DefaultRefreshRate = "180"
+                DefaultRefreshRate = 180
             };
             var expectedJObject = JObject.Parse(expectedJson);
 
@@ -68,7 +68,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

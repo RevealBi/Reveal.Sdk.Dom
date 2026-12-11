@@ -107,8 +107,8 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Database = "mydatabase",
                 DataCatalog = "TestCatalog",
                 Workgroup = "TestWG",
-                OutputLocation = "outputLocation",
-                DefaultRefreshRate = "180"
+                OutputLocation = "s3://athena-bucket/Test",
+                DefaultRefreshRate = 180
             };
 
             // Act
@@ -117,7 +117,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

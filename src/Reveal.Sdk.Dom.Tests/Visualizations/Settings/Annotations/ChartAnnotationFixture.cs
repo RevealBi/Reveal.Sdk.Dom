@@ -32,10 +32,10 @@ public class ChartAnnotationFixture
         Assert.Equal(0, range.StartValue);
         Assert.Equal(0, range.EndValue);
 
-        Assert.Equal(AnnotationDefaults("Point"), JObject.Parse(point.ToJsonString()));
-        Assert.Equal(AnnotationDefaults("Slice"), JObject.Parse(category.ToJsonString()));
-        Assert.Equal(AnnotationDefaults("Strip"), JObject.Parse(range.ToJsonString()));
-        Assert.Equal(new JArray(), JObject.Parse(settings.ToJsonString())["Annotations"]);
+        JsonAssert.Equal(AnnotationDefaults("Point"), JObject.Parse(point.ToJsonString()));
+        JsonAssert.Equal(AnnotationDefaults("Slice"), JObject.Parse(category.ToJsonString()));
+        JsonAssert.Equal(AnnotationDefaults("Strip"), JObject.Parse(range.ToJsonString()));
+        JsonAssert.Equal(new JArray(), JObject.Parse(settings.ToJsonString())["Annotations"]);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class ChartAnnotationFixture
             }
             """);
 
-        Assert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
+        JsonAssert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class ChartAnnotationFixture
             }
             """);
 
-        Assert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
+        JsonAssert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class ChartAnnotationFixture
             }
             """);
 
-        Assert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
+        JsonAssert.Equal(expected, JObject.Parse(annotation.ToJsonString()));
     }
 
     [Fact]
@@ -202,7 +202,7 @@ public class ChartAnnotationFixture
         Assert.Equal(8, range.EndValue);
 
         var roundTrip = JObject.Parse(settings.ToJsonString());
-        Assert.Equal(annotationsJson, roundTrip["Annotations"]);
+        JsonAssert.Equal(annotationsJson, roundTrip["Annotations"]);
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public class ChartAnnotationFixture
         expected["XValue"] = 1;
 
         Assert.Single(settings.Annotations);
-        Assert.Equal(new JArray(expected), JObject.Parse(settings.ToJsonString())["Annotations"]);
+        JsonAssert.Equal(new JArray(expected), JObject.Parse(settings.ToJsonString())["Annotations"]);
     }
 
     [Theory]

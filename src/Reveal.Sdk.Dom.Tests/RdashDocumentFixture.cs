@@ -537,7 +537,7 @@ namespace Reveal.Sdk.Dom.Tests
             var actualJObject = JObject.Parse(jsonString);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
 
         [Fact]

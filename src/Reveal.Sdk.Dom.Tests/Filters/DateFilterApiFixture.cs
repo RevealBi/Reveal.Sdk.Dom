@@ -83,8 +83,8 @@ namespace Reveal.Sdk.Dom.Tests
             foreach (var target in FilterTypes)
             {
                 var copy = Serialize(Create(target, ReadRule(loaded)));
-                Assert.Equal(serialized["RuleType"], copy["RuleType"]);
-                Assert.Equal(serialized["IncludeToday"], copy["IncludeToday"]);
+                JsonAssert.Equal(serialized["RuleType"], copy["RuleType"]);
+                JsonAssert.Equal(serialized["IncludeToday"], copy["IncludeToday"]);
                 Assert.True(JToken.DeepEquals(serialized["CustomDateRange"], copy["CustomDateRange"]));
             }
         }

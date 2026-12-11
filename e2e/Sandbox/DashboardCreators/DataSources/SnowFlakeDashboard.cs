@@ -17,7 +17,7 @@ namespace Sandbox.DashboardFactories
                 Title = "Snowflake Data source",
                 Subtitle = "Snowflake Subtitle",
                 Account = "pqwkobs-xb90908",
-                DefaultRefreshRate = "120",
+                DefaultRefreshRate = 120,
                 Host = "gpiskyj-al16914.snowflakecomputing.com",
                 Database = "SNOWFLAKE_SAMPLE_DATA",
                 Warehouse = "COMPUTE_WH",

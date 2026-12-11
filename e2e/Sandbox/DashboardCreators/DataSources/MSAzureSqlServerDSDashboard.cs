@@ -19,7 +19,7 @@ namespace Sandbox.DashboardFactories
                 Title = "Microsoft Azure Sql Server Data Source",
                 Subtitle = "MS Azure Sql Server DS Subtitle",
                 Database = "reveal",
-                DefaultRefreshRate = "180",
+                DefaultRefreshRate = 180,
                 Encrypt = false,
                 Host = "revealtesting.database.windows.net",
                 Port = 1433,

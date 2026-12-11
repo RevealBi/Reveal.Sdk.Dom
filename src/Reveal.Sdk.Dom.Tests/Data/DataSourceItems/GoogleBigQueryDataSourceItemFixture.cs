@@ -187,7 +187,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
                     "projectId": "bigquery-public-data",
                     "tableId": "ahr"
                   },
-                  "Settings": {}
+                  "Parameters": {}
                 }
             """;
             var dataSource = new GoogleBigQueryDataSource()
@@ -211,8 +211,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSourceItems
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
-            Assert.True(JToken.DeepEquals(expectedJObject["Properties"], actualJObject["Properties"]));
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

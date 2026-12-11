@@ -29,7 +29,7 @@ public class ChartVisualizationSettingsFixture
         var expectedJson =
             """
             {
-              "SchemaTypeName": "ChartVisualizationSettingsType",
+              "_type": "ChartVisualizationSettingsType",
               "VisualizationType": "CHART",
               "ChartType": "Line",
               "ShowLegends": true,
@@ -50,7 +50,7 @@ public class ChartVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 
     private class TestChartVisualizationSettings : ChartVisualizationSettings

@@ -71,7 +71,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
                 Schema = "azureSchema",
                 TrustServerCertificate = false,
                 Encrypt = false,
-                DefaultRefreshRate = "180"
+                DefaultRefreshRate = 180
             };
 
             // Act
@@ -80,7 +80,7 @@ namespace Reveal.Sdk.Dom.Tests.Data.DataSources
             var actualJObject = JObject.Parse(json);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
     }
 }

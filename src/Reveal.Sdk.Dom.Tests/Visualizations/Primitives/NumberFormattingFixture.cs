@@ -35,7 +35,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var expectedJson = """
             {
               "_type": "NumberFormattingSpecType",
-              "ApplyMkFormat": false,
+              "MKFormat": "None",
               "CurrencySymbol": "€",
               "DecimalDigits": 4,
               "FormatType": "Currency",
@@ -58,7 +58,7 @@ namespace Reveal.Sdk.Dom.Tests.Visualizations.Primitives
             var actualJObject = JObject.Parse(actualJson);
 
             // Assert
-            Assert.Equal(expectedJObject, actualJObject);
+            JsonAssert.Equal(expectedJObject, actualJObject);
         }
 
         private static JObject LegacyFormatting(JObject keys)

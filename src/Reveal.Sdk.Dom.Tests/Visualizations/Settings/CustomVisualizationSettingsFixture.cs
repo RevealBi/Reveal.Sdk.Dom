@@ -27,7 +27,7 @@ public class CustomVisualizationSettingsFixture
         var expectedJson =
             """
             {
-              "_type": "DiyVisualizationSettingsType",
+              "_type": "DIYVisualizationSettingsType",
               "VisualizationType": "JS_EXTENSION",
               "Title": "Custom Visualization",
               "Url": "http://dl.infragistics.com/reportplus/reveal/samples/Samples.xlsx"
@@ -46,6 +46,6 @@ public class CustomVisualizationSettingsFixture
         var actualJObject = JObject.Parse(actualJson);
 
         // Assert
-        Assert.Equal(expectedJObject, actualJObject);
+        JsonAssert.Equal(expectedJObject, actualJObject);
     }
 }
