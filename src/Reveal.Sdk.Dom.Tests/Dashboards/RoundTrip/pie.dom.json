@@ -1,0 +1,157 @@
+{
+  "Title": "Sales",
+  "ThemeName": "rvDashboardMountainTheme",
+  "CreatedWith": "Reveal.Sdk.Dom",
+  "SavedWith": "",
+  "FormatVersion": 8,
+  "UseAutoLayout": true,
+  "DataSources": [
+    {
+      "_type": "DataSourceType",
+      "Id": "pg",
+      "Provider": "POSTGRES",
+      "Description": "orders",
+      "Properties": {
+        "ServerAggregationDefault": true,
+        "ServerAggregationReadOnly": false,
+        "Database": "shop"
+      },
+      "Settings": {}
+    }
+  ],
+  "GlobalFilters": [],
+  "GlobalVariables": [],
+  "Widgets": [
+    {
+      "Id": "w1",
+      "Title": "Share by country",
+      "IsTitleVisible": true,
+      "ColumnSpan": 0,
+      "RowSpan": 0,
+      "VisualizationSettings": {
+        "_type": "ChartVisualizationSettingsType",
+        "ShowZeroValuesInLegend": false,
+        "ShowLegends": true,
+        "LabelDisplayMode": "Percentage",
+        "OthersSliceThreshold": 3.0,
+        "ChartType": "Pie",
+        "VisualizationType": "CHART"
+      },
+      "DataSpec": {
+        "_type": "TabularDataSpecType",
+        "IsTransposed": false,
+        "Fields": [
+          {
+            "FieldName": "country",
+            "FieldLabel": "Country",
+            "UserCaption": "Country",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "amount",
+            "FieldLabel": "Amount",
+            "UserCaption": "Amount",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Number"
+          },
+          {
+            "FieldName": "id",
+            "FieldLabel": "Id",
+            "UserCaption": "Id",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "customer",
+            "FieldLabel": "Customer",
+            "UserCaption": "Customer",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "order_date",
+            "FieldLabel": "Order Date",
+            "UserCaption": "Order Date",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Date"
+          }
+        ],
+        "TransposedFields": [],
+        "QuickFilters": [],
+        "AdditionalTables": [],
+        "ServiceAdditionalTables": [],
+        "DataSourceItem": {
+          "_type": "DataSourceItemType",
+          "Id": "5e1c367e-b2d6-485a-8225-6bb74a41123a",
+          "Title": "orders",
+          "DataSourceId": "pg",
+          "HasTabularData": true,
+          "HasAsset": false,
+          "Properties": {
+            "Table": "orders",
+            "Database": "shop",
+            "Schema": "public"
+          },
+          "Parameters": {}
+        },
+        "Expiration": 1440,
+        "Bindings": {
+          "Bindings": []
+        }
+      },
+      "VisualizationDataSpec": {
+        "_type": "SingleValueLabelsVisualizationDataSpecType",
+        "Value": [
+          {
+            "_type": "MeasureColumnSpecType",
+            "SummarizationField": {
+              "_type": "SummarizationValueFieldType",
+              "FieldLabel": "Amount",
+              "UserCaption": "Amount",
+              "IsHidden": false,
+              "AggregationType": "Sum",
+              "Sorting": "None",
+              "IsCalculated": false,
+              "Formatting": {
+                "_type": "NumberFormattingSpecType",
+                "CurrencySymbol": "$",
+                "DecimalDigits": 0,
+                "FormatType": "Number",
+                "MKFormat": "None",
+                "NegativeFormat": "MinusSign",
+                "ShowGroupingSeparator": true,
+                "ShowDataLabelsInChart": true,
+                "OverrideDefaultSettings": false
+              },
+              "FieldName": "amount"
+            }
+          }
+        ],
+        "FormatVersion": 1,
+        "AdHocExpandedElements": [],
+        "Rows": [
+          {
+            "_type": "DimensionColumnSpecType",
+            "SummarizationField": {
+              "_type": "SummarizationRegularFieldType",
+              "DrillDownElements": [],
+              "ExpandedItems": [],
+              "FieldName": "country"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

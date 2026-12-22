@@ -60,6 +60,9 @@
     <None Update="Dashboards\TestMongoDb.rdash">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Dashboards\RoundTrip\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
