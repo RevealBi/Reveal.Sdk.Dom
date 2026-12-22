@@ -1,0 +1,149 @@
+{
+  "Title": "Sales",
+  "ThemeName": "rvDashboardMountainTheme",
+  "CreatedWith": "Reveal.Sdk.Dom",
+  "SavedWith": "",
+  "FormatVersion": 8,
+  "UseAutoLayout": true,
+  "DataSources": [
+    {
+      "_type": "DataSourceType",
+      "Id": "pg",
+      "Provider": "POSTGRES",
+      "Description": "orders",
+      "Properties": {
+        "ServerAggregationDefault": true,
+        "ServerAggregationReadOnly": false,
+        "Database": "shop"
+      },
+      "Settings": {}
+    }
+  ],
+  "GlobalFilters": [],
+  "GlobalVariables": [],
+  "Widgets": [
+    {
+      "Id": "w1",
+      "Title": "Orders",
+      "IsTitleVisible": true,
+      "ColumnSpan": 0,
+      "RowSpan": 0,
+      "VisualizationSettings": {
+        "_type": "GridVisualizationSettingsType",
+        "GroupedColumns": [],
+        "SortedColumns": [],
+        "SummarizedColumns": [],
+        "PagedRows": false,
+        "PagedRowsSize": 50,
+        "VisualizationColumns": [],
+        "FontSize": "Small",
+        "Style": {
+          "FixedLeftColumns": false,
+          "TextAlignment": "Inherit",
+          "NumericAlignment": "Inherit",
+          "DateAlignment": "Inherit"
+        },
+        "VisualizationType": "GRID"
+      },
+      "DataSpec": {
+        "_type": "TabularDataSpecType",
+        "IsTransposed": false,
+        "Fields": [
+          {
+            "FieldName": "customer",
+            "FieldLabel": "Customer",
+            "UserCaption": "Customer",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "Formatting": {
+              "_type": "NumberFormattingSpecType",
+              "CurrencySymbol": "$",
+              "DecimalDigits": 0,
+              "FormatType": "Number",
+              "MKFormat": "None",
+              "NegativeFormat": "MinusSign",
+              "ShowGroupingSeparator": true,
+              "ShowDataLabelsInChart": true,
+              "OverrideDefaultSettings": false
+            },
+            "FieldName": "amount",
+            "FieldLabel": "Amount",
+            "UserCaption": "Amount",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Number"
+          },
+          {
+            "FieldName": "id",
+            "FieldLabel": "Id",
+            "UserCaption": "Id",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "country",
+            "FieldLabel": "Country",
+            "UserCaption": "Country",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "order_date",
+            "FieldLabel": "Order Date",
+            "UserCaption": "Order Date",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Date"
+          }
+        ],
+        "TransposedFields": [],
+        "QuickFilters": [],
+        "AdditionalTables": [],
+        "ServiceAdditionalTables": [],
+        "DataSourceItem": {
+          "_type": "DataSourceItemType",
+          "Id": "fce38ae2-d5fb-44ad-98c3-d0b7401dcbb5",
+          "Title": "orders",
+          "DataSourceId": "pg",
+          "HasTabularData": true,
+          "HasAsset": false,
+          "Properties": {
+            "Table": "orders",
+            "Database": "shop",
+            "Schema": "public"
+          },
+          "Parameters": {}
+        },
+        "Expiration": 1440,
+        "Bindings": {
+          "Bindings": []
+        }
+      },
+      "VisualizationDataSpec": {
+        "_type": "GridVisualizationDataSpecType",
+        "Columns": [
+          {
+            "_type": "TabularColumnSpecType",
+            "FieldName": "customer",
+            "Sorting": "None"
+          },
+          {
+            "_type": "TabularColumnSpecType",
+            "FieldName": "amount",
+            "Sorting": "None"
+          }
+        ]
+      }
+    }
+  ]
+}

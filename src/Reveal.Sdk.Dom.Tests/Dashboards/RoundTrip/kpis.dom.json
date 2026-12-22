@@ -1,0 +1,293 @@
+{
+  "Title": "KPIs",
+  "ThemeName": "rvDashboardMountainTheme",
+  "CreatedWith": "Reveal.Sdk.Dom",
+  "SavedWith": "",
+  "FormatVersion": 8,
+  "UseAutoLayout": true,
+  "DataSources": [
+    {
+      "_type": "DataSourceType",
+      "Id": "SampleDb",
+      "Provider": "SQLSERVER",
+      "Description": "Orders",
+      "Properties": {
+        "ServerAggregationDefault": true,
+        "ServerAggregationReadOnly": false,
+        "Database": "SampleDb",
+        "Host": "srv"
+      },
+      "Settings": {}
+    }
+  ],
+  "GlobalFilters": [],
+  "GlobalVariables": [],
+  "Widgets": [
+    {
+      "Id": "k1",
+      "Title": "Freight vs last year",
+      "IsTitleVisible": true,
+      "ColumnSpan": 0,
+      "RowSpan": 0,
+      "VisualizationSettings": {
+        "_type": "IndicatorVisualizationSettingsType",
+        "DifferenceMode": "Percentage",
+        "PositiveIsRed": false,
+        "IncludeToday": true,
+        "VisualizationType": "INDICATOR"
+      },
+      "DataSpec": {
+        "_type": "TabularDataSpecType",
+        "IsTransposed": false,
+        "Fields": [
+          {
+            "FieldName": "Freight",
+            "FieldLabel": "Freight",
+            "UserCaption": "Freight",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Number"
+          },
+          {
+            "FieldName": "ShipCountry",
+            "FieldLabel": "ShipCountry",
+            "UserCaption": "ShipCountry",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "ShipVia",
+            "FieldLabel": "ShipVia",
+            "UserCaption": "ShipVia",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "OrderDate",
+            "FieldLabel": "OrderDate",
+            "UserCaption": "OrderDate",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "DateTime"
+          }
+        ],
+        "TransposedFields": [],
+        "QuickFilters": [],
+        "AdditionalTables": [],
+        "ServiceAdditionalTables": [],
+        "DataSourceItem": {
+          "_type": "DataSourceItemType",
+          "Id": "be605211-2db8-46ce-965b-cd2635a65fa1",
+          "Title": "Orders",
+          "DataSourceId": "SampleDb",
+          "HasTabularData": true,
+          "HasAsset": false,
+          "Properties": {
+            "Table": "Orders",
+            "Schema": "dbo"
+          },
+          "Parameters": {}
+        },
+        "Expiration": 1440,
+        "Bindings": {
+          "Bindings": []
+        }
+      },
+      "VisualizationDataSpec": {
+        "_type": "IndicatorVisualizationDataSpecType",
+        "IndicatorType": "YearToDatePreviousYear",
+        "Date": {
+          "_type": "DimensionColumnSpecType",
+          "SummarizationField": {
+            "_type": "SummarizationDateFieldType",
+            "DateAggregationType": "Year",
+            "DrillDownElements": [],
+            "ExpandedItems": [],
+            "FieldName": "OrderDate"
+          }
+        },
+        "Value": [
+          {
+            "_type": "MeasureColumnSpecType",
+            "SummarizationField": {
+              "_type": "SummarizationValueFieldType",
+              "FieldLabel": "Freight",
+              "UserCaption": "Freight",
+              "IsHidden": false,
+              "AggregationType": "Sum",
+              "Sorting": "None",
+              "IsCalculated": false,
+              "Formatting": {
+                "_type": "NumberFormattingSpecType",
+                "CurrencySymbol": "$",
+                "DecimalDigits": 2,
+                "FormatType": "Number",
+                "MKFormat": "None",
+                "NegativeFormat": "MinusSign",
+                "ShowGroupingSeparator": false,
+                "ShowDataLabelsInChart": true,
+                "OverrideDefaultSettings": false
+              },
+              "FieldName": "Freight"
+            }
+          }
+        ],
+        "FormatVersion": 1,
+        "AdHocExpandedElements": [],
+        "Rows": []
+      }
+    },
+    {
+      "Id": "k2",
+      "Title": "Freight vs target",
+      "IsTitleVisible": true,
+      "ColumnSpan": 0,
+      "RowSpan": 0,
+      "VisualizationSettings": {
+        "_type": "IndicatorTargetVisualizationSettingsType",
+        "DifferenceMode": "Percentage",
+        "PositiveIsRed": false,
+        "IncludeToday": true,
+        "VisualizationType": "INDICATOR_TARGET"
+      },
+      "DataSpec": {
+        "_type": "TabularDataSpecType",
+        "IsTransposed": false,
+        "Fields": [
+          {
+            "FieldName": "Freight",
+            "FieldLabel": "Freight",
+            "UserCaption": "Freight",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "Number"
+          },
+          {
+            "FieldName": "ShipCountry",
+            "FieldLabel": "ShipCountry",
+            "UserCaption": "ShipCountry",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "ShipVia",
+            "FieldLabel": "ShipVia",
+            "UserCaption": "ShipVia",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "String"
+          },
+          {
+            "FieldName": "OrderDate",
+            "FieldLabel": "OrderDate",
+            "UserCaption": "OrderDate",
+            "IsCalculated": false,
+            "Properties": {},
+            "Sorting": "None",
+            "FieldType": "DateTime"
+          }
+        ],
+        "TransposedFields": [],
+        "QuickFilters": [],
+        "AdditionalTables": [],
+        "ServiceAdditionalTables": [],
+        "DataSourceItem": {
+          "_type": "DataSourceItemType",
+          "Id": "6234b29c-3f7c-4d85-91c9-2ed8f9620548",
+          "Title": "Orders",
+          "DataSourceId": "SampleDb",
+          "HasTabularData": true,
+          "HasAsset": false,
+          "Properties": {
+            "Table": "Orders",
+            "Schema": "dbo"
+          },
+          "Parameters": {}
+        },
+        "Expiration": 1440,
+        "Bindings": {
+          "Bindings": []
+        }
+      },
+      "VisualizationDataSpec": {
+        "_type": "IndicatorTargetVisualizationDataSpecType",
+        "Target": [
+          {
+            "_type": "MeasureColumnSpecType",
+            "SummarizationField": {
+              "_type": "SummarizationValueFieldType",
+              "FieldLabel": "Freight",
+              "UserCaption": "Freight",
+              "IsHidden": false,
+              "AggregationType": "Sum",
+              "Sorting": "None",
+              "IsCalculated": false,
+              "Formatting": {
+                "_type": "NumberFormattingSpecType",
+                "CurrencySymbol": "$",
+                "DecimalDigits": 2,
+                "FormatType": "Number",
+                "MKFormat": "None",
+                "NegativeFormat": "MinusSign",
+                "ShowGroupingSeparator": false,
+                "ShowDataLabelsInChart": true,
+                "OverrideDefaultSettings": false
+              },
+              "FieldName": "Freight"
+            }
+          }
+        ],
+        "DateFilterType": "YearToDate",
+        "Date": {
+          "_type": "DimensionColumnSpecType",
+          "SummarizationField": {
+            "_type": "SummarizationDateFieldType",
+            "DateAggregationType": "Year",
+            "DrillDownElements": [],
+            "ExpandedItems": [],
+            "FieldName": "OrderDate"
+          }
+        },
+        "Value": [
+          {
+            "_type": "MeasureColumnSpecType",
+            "SummarizationField": {
+              "_type": "SummarizationValueFieldType",
+              "FieldLabel": "Freight",
+              "UserCaption": "Freight",
+              "IsHidden": false,
+              "AggregationType": "Sum",
+              "Sorting": "None",
+              "IsCalculated": false,
+              "Formatting": {
+                "_type": "NumberFormattingSpecType",
+                "CurrencySymbol": "$",
+                "DecimalDigits": 2,
+                "FormatType": "Number",
+                "MKFormat": "None",
+                "NegativeFormat": "MinusSign",
+                "ShowGroupingSeparator": false,
+                "ShowDataLabelsInChart": true,
+                "OverrideDefaultSettings": false
+              },
+              "FieldName": "Freight"
+            }
+          }
+        ],
+        "FormatVersion": 1,
+        "AdHocExpandedElements": [],
+        "Rows": []
+      }
+    }
+  ]
+}

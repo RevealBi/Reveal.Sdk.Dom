@@ -56,6 +56,26 @@ var json = document.ToJsonString();
 _revealView.Dashboard = await RVDashboard.LoadFromJsonAsync(json);
 ```
 
+### Compare Dashboards
+
+`RdashDocumentComparer.AreEquivalent` tells whether two documents describe the same dashboard, for example to find out
+whether a dashboard changed after Reveal saved it:
+
+```cs
+var original = RdashDocument.LoadFromJson(originalJson);
+var saved = RdashDocument.LoadFromJson(savedJson);
+bool unchanged = RdashDocumentComparer.AreEquivalent(original, saved);
+```
+
+It ignores what Reveal rewrites when it saves a dashboard that didn't change: format versions, empty column axes, default
+legend positions that one of the documents doesn't set, and the order of JSON properties. Any other difference counts,
+including the order of visualizations.
+
+Loading a dashboard doesn't keep everything in its JSON, such as settings this library doesn't model, so a difference
+there isn't detected. Free-form values, such as those in a data source's `Properties`, are compared exactly, so the same
+value in another form, such as `1` and `1.0`, can count as different. Parts of a dashboard that this library keeps as JSON
+are compared as they are, so what Reveal rewrites there counts as a difference.
+
 ### Date Filters
 
 New date filters default to AllTime when no rule is supplied, including title-only dashboard filters. Supply a `DateFilterRule` to choose a selection, then replace it through the public `Rule` property:

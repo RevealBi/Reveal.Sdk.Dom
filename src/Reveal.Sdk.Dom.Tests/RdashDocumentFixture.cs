@@ -328,6 +328,50 @@ namespace Reveal.Sdk.Dom.Tests
             // Add more assertions based on the expected content of the loaded document
         }
 
+        [Fact]
+        public void RdashDocument_LoadFromJson_WithTheSameReferenceIdInTwoVisualizations_ShouldLoadBoth()
+        {
+            var json = ReadTwoVisualizations();
+            ((JObject)json["Widgets"][0]).AddFirst(new JProperty("$id", "1"));
+            ((JObject)json["Widgets"][1]).AddFirst(new JProperty("$id", "1"));
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.IsType<ColumnChartVisualization>(document.Visualizations[0]);
+            Assert.IsType<GridVisualization>(document.Visualizations[1]);
+        }
+
+        [Fact]
+        public void RdashDocument_LoadFromJson_WithTheSameReferenceIdInADataSourceAndAVisualization_ShouldLoadBoth()
+        {
+            var json = ReadTwoVisualizations();
+            ((JObject)json["DataSources"][0]).AddFirst(new JProperty("$id", "1"));
+            ((JObject)json["Widgets"][0]).AddFirst(new JProperty("$id", "1"));
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.Single(document.DataSources);
+            Assert.IsType<ColumnChartVisualization>(document.Visualizations[0]);
+        }
+
+        [Fact]
+        public void RdashDocument_LoadFromJson_WithAReferenceToAnObjectOfAnotherVisualization_ShouldNotResolveIt()
+        {
+            var json = ReadTwoVisualizations();
+            ((JObject)json["Widgets"][0]["DataSpec"]["DataSourceItem"]).AddFirst(new JProperty("$id", "1"));
+            json["Widgets"][1]["DataSpec"]["DataSourceItem"] = new JObject { ["$ref"] = "1" };
+
+            var document = RdashDocument.LoadFromJson(json.ToString());
+
+            Assert.NotNull(((DataDefinitionBase)document.Visualizations[0].DataDefinition).DataSourceItem);
+            Assert.Null(((DataDefinitionBase)document.Visualizations[1].DataDefinition).DataSourceItem);
+        }
+
+        static JObject ReadTwoVisualizations()
+        {
+            return JObject.Parse(File.ReadAllText(Path.Combine(Environment.CurrentDirectory, "Dashboards", "RoundTrip", "two-widgets.dom.json")));
+        }
+
         [Theory]
         [InlineData("Coral Reef")]
         [InlineData("Hot Air Balloon")]
